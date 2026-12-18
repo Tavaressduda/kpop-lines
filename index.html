@@ -823,28 +823,26 @@
         }
 
         function shiftIdols() {
-            document.getElementById('card-you-idols').innerHTML = assignment.you.map(name => {
-                const safeName = name.replace(/'/g, "\\'");
-                return `<button type="button" draggable="true" ondragstart="onIdolDragStart(event, '${safeName}')" onclick="cycleMemberOwner('${safeName}')" title="Clique ou arraste para mover esta idol" class="cursor-grab active:cursor-grabbing px-2.5 py-1 rounded-lg bg-ink-950 hover:bg-ink-800 text-white text-xs font-bold transition">${name}</button>`;
-            }).join('');
+            const members = state.selectedGroup.members;
+            if (members.length <= 1) {
+                showToast('Solista não precisa rodar integrantes.', '!');
+                return;
+            }
+            // Limpa atribuições manuais para permitir a rotação automática
+            delete state.manualAssignments[state.selectedGroup.id];
+            state.idolShiftOffset = (state.idolShiftOffset + 1) % members.length;
+            updateAllViews();
+            showToast('Ordem das integrantes rotacionada!');
+        }
 
-            document.getElementById('card-friend-idols').innerHTML = assignment.friend.map(name => {
-                const safeName = name.replace(/'/g, "\\'");
-                return `<button type="button" draggable="true" ondragstart="onIdolDragStart(event, '${safeName}')" onclick="cycleMemberOwner('${safeName}')" title="Clique ou arraste para mover esta idol" class="cursor-grab active:cursor-grabbing px-2.5 py-1 rounded-lg bg-paper-200 hover:bg-paper-300 border border-paper-300 text-ink-950 text-xs font-bold transition">${name}</button>`;
-            }).join('');
+        function getSingerForLine(idolName, globalIdx) {
+            const youName = document.getElementById('player-you-name').value.trim() || 'Você';
+            const friendName = document.getElementById('player-friend-name').value.trim() || 'Amiga';
+            const assignment = getIdolAssignment();
 
-            const oddBadge = document.getElementById('odd-status-badge');
-            const oddBody = document.getElementById('card-odd-idol');
             if (assignment.mode === 'solo') {
-                oddBadge.textContent = 'Solista';
-                oddBody.textContent = `Alternância linha a linha entre ${youName} e ${friendName}.`;
-            } else if (assignment.mode === 'even') {
-                oddBadge.textContent = 'Grupo Par';
-                oddBody.textContent = 'Arraste ou clique em qualquer idol para mover para cá.';
-            } else {
-                const safeOdd = assignment.odd.replace(/'/g, "\\'");
-                oddBadge.textContent = 'Rotativa';
-                oddBody.innerHTML = `<button type="button" draggable="true" ondragstart="onIdolDragStart(event, '${safeOdd}')" onclick="cycleMemberOwner('${safeOdd}')" title="Clique ou arraste para mover esta idol" class="cursor-grab active:cursor-grabbing px-2.5 py-1 rounded-lg bg-white hover:bg-paper-200 border border-paper-300 text-ink-950 text-xs font-extrabold transition">${assignment.odd}</button> <span>alterna entre ${youName} e ${friendName}.</span>`;
+                const isYouTurn = globalIdx % 2 === 0;
+                return { who: isYouTurn ? youName : friendName, isYou: isYouTurn, isOdd: false };
             }
             if (assignment.you.includes(idolName)) {
                 return { who: youName, isYou: true, isOdd: false };
@@ -903,7 +901,7 @@
                         else if (rawTag.includes('post')) type = 'Post-Chorus';
                         else if (rawTag.includes('chorus') || rawTag.includes('refrão') || rawTag.includes('refrao')) type = 'Chorus';
                         else if (rawTag.includes('refrain')) type = 'Refrain';
-                        else if (rawTag.includes('bridge') || rawTag.includes('ponte')) type = 'Bridge';
+                        else if (rawTag.includes('bridge')) type = 'Bridge';
                         else if (rawTag.includes('outro')) type = 'Outro';
                         current = { id: 'sec_' + sections.length + '_' + Date.now(), type, lines: [] };
                         sections.push(current);
@@ -933,10 +931,10 @@
         }
 
         function parsePastedLyricsAndSave() {
-            const title = document.getElementById('custom-song-title-input').value.trim();
             const raw = document.getElementById('raw-lyrics-textarea').value.trim();
+            const title = document.getElementById('custom-song-title-input').value.trim();
             if (!raw) {
-                showToast('Cole a letra antes de salvar!', '!');
+                showToast('Cole a letra da música primeiro!', '!');
                 return;
             }
             const parsed = parseRawLyrics(raw);
@@ -1010,13 +1008,15 @@
             document.getElementById('card-you-count').textContent = `${assignment.you.length} idol${assignment.you.length !== 1 ? 's' : ''}`;
             document.getElementById('card-friend-count').textContent = `${assignment.friend.length} idol${assignment.friend.length !== 1 ? 's' : ''}`;
 
-            document.getElementById('card-you-idols').innerHTML = assignment.you.map(name =>
-                `<button type="button" onclick="cycleMemberOwner('${name.replace(/'/g, "\\'")}')" title="Clique para mover esta idol" class="px-2.5 py-1 rounded-lg bg-ink-950 hover:bg-ink-800 text-white text-xs font-bold transition">${name}</button>`
-            ).join('');
+            document.getElementById('card-you-idols').innerHTML = assignment.you.map(name => {
+                const safeName = name.replace(/'/g, "\\'");
+                return `<button type="button" draggable="true" ondragstart="onIdolDragStart(event, '${safeName}')" onclick="cycleMemberOwner('${safeName}')" title="Clique ou arraste para mover esta idol" class="cursor-grab active:cursor-grabbing px-2.5 py-1 rounded-lg bg-ink-950 hover:bg-ink-800 text-white text-xs font-bold transition">${name}</button>`;
+            }).join('');
 
-            document.getElementById('card-friend-idols').innerHTML = assignment.friend.map(name =>
-                `<button type="button" onclick="cycleMemberOwner('${name.replace(/'/g, "\\'")}')" title="Clique para mover esta idol" class="px-2.5 py-1 rounded-lg bg-paper-200 hover:bg-paper-300 border border-paper-300 text-ink-950 text-xs font-bold transition">${name}</button>`
-            ).join('');
+            document.getElementById('card-friend-idols').innerHTML = assignment.friend.map(name => {
+                const safeName = name.replace(/'/g, "\\'");
+                return `<button type="button" draggable="true" ondragstart="onIdolDragStart(event, '${safeName}')" onclick="cycleMemberOwner('${safeName}')" title="Clique ou arraste para mover esta idol" class="cursor-grab active:cursor-grabbing px-2.5 py-1 rounded-lg bg-paper-200 hover:bg-paper-300 border border-paper-300 text-ink-950 text-xs font-bold transition">${name}</button>`;
+            }).join('');
 
             const oddBadge = document.getElementById('odd-status-badge');
             const oddBody = document.getElementById('card-odd-idol');
@@ -1025,10 +1025,11 @@
                 oddBody.textContent = `Alternância linha a linha entre ${youName} e ${friendName}.`;
             } else if (assignment.mode === 'even') {
                 oddBadge.textContent = 'Grupo Par';
-                oddBody.textContent = 'Clique no nome de qualquer idol para trocar de lado ou mover para Rotativa.';
+                oddBody.textContent = 'Arraste ou clique em qualquer idol para mover para cá.';
             } else {
+                const safeOdd = assignment.odd.replace(/'/g, "\\'");
                 oddBadge.textContent = 'Rotativa';
-                oddBody.innerHTML = `<button type="button" onclick="cycleMemberOwner('${assignment.odd.replace(/'/g, "\\'")}')" title="Clique para mover esta idol" class="px-2.5 py-1 rounded-lg bg-white hover:bg-paper-200 border border-paper-300 text-ink-950 text-xs font-extrabold mr-1.5 transition">${assignment.odd}</button> alterna entre ${youName} e ${friendName}.`;
+                oddBody.innerHTML = `<button type="button" draggable="true" ondragstart="onIdolDragStart(event, '${safeOdd}')" onclick="cycleMemberOwner('${safeOdd}')" title="Clique ou arraste para mover esta idol" class="cursor-grab active:cursor-grabbing px-2.5 py-1 rounded-lg bg-white hover:bg-paper-200 border border-paper-300 text-ink-950 text-xs font-extrabold transition">${assignment.odd}</button> <span>alterna entre ${youName} e ${friendName}.</span>`;
             }
 
             if (state.currentSong) {

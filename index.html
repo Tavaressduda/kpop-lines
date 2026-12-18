@@ -3,11 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>K-Pop Line Split — Divisão de Linhas & Card para Postar</title>
+    <title>K-Pop Line Split — Divisão de Integrantes & Card Pronto para Postar</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
@@ -15,38 +19,22 @@
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
                         display: ['Plus Jakarta Sans', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
                     },
                     colors: {
                         ink: {
-                            950: '#0A0A0A',
-                            800: '#1F1F23',
-                            600: '#52525B',
-                            400: '#8E8E93',
+                            950: '#09090b',
+                            900: '#18181b',
+                            800: '#27272a',
+                            700: '#3f3f46',
+                            600: '#52525b',
+                            500: '#71717a',
+                            400: '#a1a1aa',
                         },
                         paper: {
-                            50: '#FFFFFF',
-                            100: '#FAFAFA',
-                            200: '#F4F4F6',
-                            300: '#E5E5EA',
-                        },
-                        p1: {
-                            DEFAULT: '#E11D48',
-                            soft: '#FFF1F2',
-                            border: '#FECDD3',
-                            text: '#9F1239',
-                        },
-                        p2: {
-                            DEFAULT: '#2563EB',
-                            soft: '#EFF6FF',
-                            border: '#BFDBFE',
-                            text: '#1E40AF',
-                        },
-                        odd: {
-                            DEFAULT: '#D97706',
-                            soft: '#FFFBEB',
-                            border: '#FDE68A',
-                            text: '#92400E',
+                            50: '#ffffff',
+                            100: '#fafafa',
+                            200: '#f4f4f5',
+                            300: '#e4e4e7',
                         }
                     }
                 }
@@ -55,1818 +43,1206 @@
     </script>
     <style>
         body {
-            background-color: #FFFFFF;
-            color: #0A0A0A;
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
+            background-color: #ffffff;
+            color: #09090b;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
         }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #FAFAFA; }
-        ::-webkit-scrollbar-thumb { background: #D4D4D8; border-radius: 9999px; }
-        ::-webkit-scrollbar-thumb:hover { background: #A1A1AA; }
-
-        .editorial-card {
-            background: #FFFFFF;
-            border: 1px solid #E5E5EA;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
         }
-        .editorial-subtle {
-            background: #FAFAFA;
-            border: 1px solid #E5E5EA;
+        ::-webkit-scrollbar-track {
+            background: #fafafa;
         }
-        .line-row {
-            transition: background-color 0.12s ease, border-color 0.12s ease;
+        ::-webkit-scrollbar-thumb {
+            background: #d4d4d8;
+            border-radius: 9999px;
         }
-        .line-row:hover {
-            border-color: #D4D4D8;
-        }
-        /* Estilo específico para captura limpa do Card para Postar */
-        #post-preview-capture {
-            background-color: #FFFFFF;
-            color: #0A0A0A;
+        ::-webkit-scrollbar-thumb:hover {
+            background: #18181b;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col bg-white text-ink-950 selection:bg-p1 selection:text-white">
+<body class="bg-white text-ink-950 antialiased selection:bg-ink-950 selection:text-white pb-16">
 
-    <!-- Notificação discreta -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transition-all duration-200 translate-y-3 opacity-0">
-        <div class="bg-ink-950 text-white px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2.5 max-w-sm">
-            <span id="toast-icon" class="text-sm">✓</span>
-            <p id="toast-msg" class="text-xs font-medium">Mensagem</p>
-        </div>
-    </div>
+    <!-- Toast Notification Container (sem alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Cabeçalho Limpo Editorial -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-paper-300 px-4 py-3 sm:px-8">
-        <div class="max-w-[1400px] mx-auto flex flex-wrap items-center justify-between gap-3">
+    <!-- Header Editorial Minimalista -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-paper-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-ink-950 text-white flex items-center justify-center font-display font-extrabold text-sm tracking-tight shrink-0">
-                    KL
+                <div class="w-9 h-9 rounded-xl bg-ink-950 text-white flex items-center justify-center">
+                    <i data-lucide="music-2" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="font-display text-base sm:text-lg font-extrabold tracking-tight text-ink-950">
-                            K-Pop Line Split
-                        </h1>
-                        <span class="hidden sm:inline-block font-mono text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-paper-200 text-ink-600 border border-paper-300">
-                            Girl Groups • Par & Ímpar
-                        </span>
-                    </div>
-                    <p class="text-[11px] text-ink-600 hidden md:block">Divisão de idols, edição de estrutura e card pronto para postar</p>
+                    <h1 class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-ink-950">
+                        K-Pop Line Split
+                    </h1>
+                    <p class="text-[11px] text-ink-500 font-medium">
+                        Catálogo com 119 músicas • Divisão Par/Ímpar • Card Pronto para Postar
+                    </p>
                 </div>
             </div>
 
-            <!-- Nomes das Duas Cantoras + Botão Abrir Card para Postar -->
-            <div class="flex flex-wrap items-center gap-2">
-                <div class="flex items-center gap-1.5 bg-paper-100 p-1 rounded-xl border border-paper-300">
-                    <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-p1-soft border border-p1-border cursor-text">
-                        <span class="w-2 h-2 rounded-full bg-p1"></span>
-                        <input id="singer1-name" type="text" value="Você" maxlength="16" aria-label="Nome da Cantora 1"
-                            class="bg-transparent text-xs font-bold text-p1-text w-16 sm:w-20 focus:outline-none"
-                            oninput="recalculateAndRender()">
-                    </label>
-                    <span class="text-[11px] font-bold text-ink-400">×</span>
-                    <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-p2-soft border border-p2-border cursor-text">
-                        <span class="w-2 h-2 rounded-full bg-p2"></span>
-                        <input id="singer2-name" type="text" value="Amiga" maxlength="16" aria-label="Nome da Cantora 2"
-                            class="bg-transparent text-xs font-bold text-p2-text w-16 sm:w-20 focus:outline-none"
-                            oninput="recalculateAndRender()">
-                    </label>
-                </div>
-
-                <button onclick="scrollToPostCard()"
-                    class="px-3.5 py-2 rounded-xl bg-ink-950 hover:bg-ink-800 text-white text-xs font-semibold transition flex items-center gap-1.5">
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="openPostCardModal()" class="px-3.5 py-2 rounded-xl bg-ink-950 hover:bg-ink-800 text-white text-xs font-bold transition flex items-center gap-1.5">
                     <i data-lucide="image" class="w-3.5 h-3.5"></i>
-                    <span>Card p/ Postar</span>
+                    <span>Gerar Card PNG</span>
+                </button>
+                <button type="button" onclick="copyWhatsAppFormat()" class="px-3.5 py-2 rounded-xl bg-paper-100 hover:bg-paper-200 border border-paper-300 text-ink-900 text-xs font-bold transition flex items-center gap-1.5">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    <span>Copiar WhatsApp</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Conteúdo Principal -->
-    <main class="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
 
-        <!-- COLUNA ESQUERDA (4 cols): Catálogo de Girl Groups & Músicas -->
-        <aside class="lg:col-span-4 flex flex-col gap-5">
-
-            <!-- 1. Seleção de Grupo de K-Pop -->
-            <section class="editorial-card rounded-2xl p-4 sm:p-5">
-                <div class="flex items-center justify-between mb-3">
-                    <h2 class="font-display text-sm font-extrabold text-ink-950">
-                        1. Girl Group de K-Pop
-                    </h2>
-                    <span id="group-count-badge" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-odd-soft text-odd-text border border-odd-border">
-                        5 INTEGRANTES • ÍMPAR
-                    </span>
+        <!-- BARRA DE IDENTIFICAÇÃO: VOCÊ VS AMIGA -->
+        <section class="bg-paper-100 border border-paper-300 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-3">
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-wider text-ink-500 mb-1">Você</label>
+                    <input id="player-you-name" type="text" value="Você" oninput="updateAllViews()"
+                        class="bg-white border border-paper-300 rounded-xl px-3 py-1.5 text-sm font-semibold text-ink-950 w-36 focus:outline-none focus:border-ink-950">
                 </div>
-
-                <!-- Busca e Filtro Par / Ímpar -->
-                <div class="space-y-2 mb-3">
-                    <div class="relative">
-                        <i data-lucide="search" class="w-3.5 h-3.5 text-ink-400 absolute left-3 top-2.5"></i>
-                        <input id="group-search" type="text" placeholder="Buscar grupo, idol ou música..."
-                            class="w-full bg-paper-100 border border-paper-300 rounded-xl pl-8 pr-3 py-2 text-xs text-ink-950 placeholder-ink-400 focus:outline-none focus:border-ink-950 transition"
-                            oninput="applyCatalogFilters()">
-                    </div>
-
-                    <div class="grid grid-cols-3 gap-1 bg-paper-100 p-1 rounded-xl border border-paper-300 text-[11px] font-semibold">
-                        <button onclick="setParityFilter('all')" id="pfilter-all" class="py-1 rounded-lg bg-white text-ink-950 shadow-sm border border-paper-300">Todos (22)</button>
-                        <button onclick="setParityFilter('odd')" id="pfilter-odd" class="py-1 rounded-lg text-ink-600 hover:text-ink-950">Ímpares</button>
-                        <button onclick="setParityFilter('even')" id="pfilter-even" class="py-1 rounded-lg text-ink-600 hover:text-ink-950">Pares</button>
-                    </div>
+                <span class="text-xs font-bold text-ink-400 pt-4">VS</span>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-wider text-ink-500 mb-1">Sua Amiga</label>
+                    <input id="player-friend-name" type="text" value="Amiga" oninput="updateAllViews()"
+                        class="bg-white border border-paper-300 rounded-xl px-3 py-1.5 text-sm font-semibold text-ink-950 w-36 focus:outline-none focus:border-ink-950">
                 </div>
+            </div>
 
-                <select id="group-select" onchange="selectGroup(this.value)"
-                    class="w-full bg-white border border-paper-300 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold text-ink-950 focus:outline-none focus:border-ink-950">
-                </select>
-
-                <!-- Integrantes -->
-                <div class="mt-3.5 pt-3 border-t border-paper-300">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-[11px] font-semibold text-ink-600">Integrantes:</span>
-                        <button onclick="toggleCustomGroupForm()" class="text-[11px] font-bold text-ink-950 hover:underline flex items-center gap-1">
-                            <i data-lucide="plus" class="w-3 h-3"></i> Criar / Editar Grupo
-                        </button>
-                    </div>
-                    <div id="group-members-pills" class="flex flex-wrap gap-1.5"></div>
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="flex items-center gap-2">
+                    <label class="text-[10px] font-bold uppercase tracking-wider text-ink-500">Grupo:</label>
+                    <select id="group-select" onchange="onSelectGroupChange(this.value)"
+                        class="bg-white border border-paper-300 rounded-xl px-3 py-1.5 text-xs font-bold text-ink-950 focus:outline-none focus:border-ink-950">
+                    </select>
                 </div>
+                <button type="button" onclick="shiftIdols()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-paper-200 border border-paper-300 text-xs font-bold text-ink-900 transition flex items-center gap-1.5">
+                    <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
+                    <span>Inverter / Rodar Idols</span>
+                </button>
+            </div>
+        </section>
 
-                <!-- Formulário de Grupo Customizado -->
-                <div id="custom-group-form" class="hidden mt-3 pt-3 border-t border-paper-300 bg-paper-100 p-3 rounded-xl space-y-2">
-                    <p class="text-xs font-bold text-ink-950">Novo ou Editar Grupo</p>
-                    <input id="custom-g-name" type="text" placeholder="Nome do Grupo (ex: MEOVV, Hearts2Hearts)"
-                        class="w-full bg-white border border-paper-300 rounded-lg px-2.5 py-1.5 text-xs text-ink-950">
-                    <input id="custom-g-members" type="text" placeholder="Integrantes separadas por vírgula..."
-                        class="w-full bg-white border border-paper-300 rounded-lg px-2.5 py-1.5 text-xs text-ink-950">
-                    <div class="flex justify-end gap-2">
-                        <button onclick="toggleCustomGroupForm()" class="px-2.5 py-1 rounded-lg text-xs text-ink-600 hover:bg-paper-200">Cancelar</button>
-                        <button onclick="saveCustomGroup()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-ink-950 text-white hover:bg-ink-800">Salvar</button>
-                    </div>
+        <!-- PAINEL: QUEM FICOU COM QUAL IDOL? -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div id="drop-zone-you"
+                ondragover="onIdolDragOver(event, 'you')"
+                ondragleave="onIdolDragLeave(event, 'you')"
+                ondrop="onIdolDrop(event, 'you')"
+                class="bg-white border-2 border-paper-300 rounded-2xl p-4 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-ink-950" id="card-you-title">Você</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-ink-950 text-white" id="card-you-count">0 idols</span>
                 </div>
-            </section>
+                <div id="card-you-idols" class="flex flex-wrap gap-1.5 min-h-[38px]"></div>
+                <p class="text-[10px] text-ink-400 mt-2">Arraste ou clique na idol para mover</p>
+            </div>
 
-            <!-- 2. Catálogo de Músicas & Colar Letra -->
-            <section class="editorial-card rounded-2xl p-4 sm:p-5 flex-1 flex flex-col">
-                <div class="grid grid-cols-2 gap-1 p-1 bg-paper-100 rounded-xl mb-3 border border-paper-300">
-                    <button id="tab-btn-songs" onclick="switchLeftTab('songs')"
-                        class="py-1.5 px-2.5 rounded-lg text-xs font-bold bg-white text-ink-950 shadow-sm border border-paper-300 flex items-center justify-center gap-1.5">
-                        <i data-lucide="music" class="w-3.5 h-3.5"></i> Catálogo
+            <div id="drop-zone-odd"
+                ondragover="onIdolDragOver(event, 'odd')"
+                ondragleave="onIdolDragLeave(event, 'odd')"
+                ondrop="onIdolDrop(event, 'odd')"
+                class="bg-paper-100 border-2 border-paper-300 rounded-2xl p-4 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-ink-700">Idol Ímpar (Rotativa)</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-paper-300 text-ink-800" id="odd-status-badge">—</span>
+                </div>
+                <div id="card-odd-idol" class="text-xs text-ink-600 leading-relaxed min-h-[38px] flex flex-wrap items-center gap-1.5"></div>
+                <p class="text-[10px] text-ink-400 mt-2">Arraste aqui para deixar rotativa</p>
+            </div>
+
+            <div id="drop-zone-friend"
+                ondragover="onIdolDragOver(event, 'friend')"
+                ondragleave="onIdolDragLeave(event, 'friend')"
+                ondrop="onIdolDrop(event, 'friend')"
+                class="bg-white border-2 border-paper-300 rounded-2xl p-4 transition-colors">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-ink-950" id="card-friend-title">Amiga</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-paper-200 border border-paper-300 text-ink-900" id="card-friend-count">0 idols</span>
+                </div>
+                <div id="card-friend-idols" class="flex flex-wrap gap-1.5 min-h-[38px]"></div>
+                <p class="text-[10px] text-ink-400 mt-2">Arraste ou clique na idol para mover</p>
+            </div>
+        </section>
+
+        <!-- GRID PRINCIPAL: CATÁLOGO / COLAR (5 COLS) + EDITOR DE SEÇÕES (7 COLS) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- COLUNA ESQUERDA: CATÁLOGO & COLAR LETRA -->
+            <section class="lg:col-span-5 bg-white border border-paper-300 rounded-2xl overflow-hidden">
+                <!-- Abas -->
+                <div class="flex border-b border-paper-300 bg-paper-100">
+                    <button type="button" id="tab-btn-catalog" onclick="switchLeftTab('catalog')"
+                        class="flex-1 py-3 text-xs font-bold uppercase tracking-wider bg-white text-ink-950 border-b-2 border-ink-950 transition">
+                        Catálogo (119)
                     </button>
-                    <button id="tab-btn-paste" onclick="switchLeftTab('paste')"
-                        class="py-1.5 px-2.5 rounded-lg text-xs font-semibold text-ink-600 hover:text-ink-950 flex items-center justify-center gap-1.5">
-                        <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Colar Letra
-                    </button>
-                </div>
-
-                <!-- Aba Catálogo -->
-                <div id="left-panel-songs" class="flex-1 flex flex-col space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs text-ink-600">Músicas de <strong id="selected-group-title" class="text-ink-950">NewJeans</strong>:</span>
-                        <button onclick="pickRandomSong()" class="text-xs font-bold text-ink-950 hover:underline flex items-center gap-1">
-                            <i data-lucide="shuffle" class="w-3 h-3"></i> Aleatória
-                        </button>
-                    </div>
-                    <div id="songs-catalog-list" class="space-y-1.5 max-h-[340px] overflow-y-auto pr-1"></div>
-                </div>
-
-                <!-- Aba Colar Letra -->
-                <div id="left-panel-paste" class="hidden flex-1 flex flex-col space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] text-ink-600">Cole de Color Coded Lyrics / Genius:</span>
-                        <button onclick="fillPasteExample()" class="text-[11px] font-bold text-ink-950 underline">
-                            Preencher exemplo
-                        </button>
-                    </div>
-                    <input id="custom-song-title-input" type="text" placeholder="Título da música..."
-                        class="w-full bg-paper-100 border border-paper-300 rounded-xl px-3 py-2 text-xs text-ink-950 placeholder-ink-400 focus:outline-none focus:border-ink-950">
-                    <textarea id="raw-lyrics-textarea" rows="9"
-                        placeholder="[Intro]&#10;[Karina] Yeah, yeah...&#10;&#10;[Verse 1]&#10;[Winter] Primeira linha...&#10;[Giselle] Segunda linha...&#10;&#10;[Pre-Chorus]&#10;[Ningning] Subindo...&#10;&#10;[Chorus]&#10;[Karina] Refrão..."
-                        class="w-full flex-1 bg-paper-100 border border-paper-300 rounded-xl p-3 text-xs font-mono text-ink-950 placeholder-ink-400 focus:outline-none focus:border-ink-950 leading-relaxed"></textarea>
-                    <button onclick="importPastedLyrics()"
-                        class="w-full py-2.5 px-4 rounded-xl bg-ink-950 hover:bg-ink-800 text-white font-semibold text-xs transition">
-                        Detectar Seções e Dividir Linhas
+                    <button type="button" id="tab-btn-paste" onclick="switchLeftTab('paste')"
+                        class="flex-1 py-3 text-xs font-bold uppercase tracking-wider text-ink-500 hover:text-ink-950 transition">
+                        Colar Letra
                     </button>
                 </div>
-            </section>
-        </aside>
 
-        <!-- COLUNA DIREITA (8 cols): Divisão de Idols, Editor de Letra e Card Pronto para Postar -->
-        <div class="lg:col-span-8 flex flex-col gap-6">
+                <!-- ABA 1: CATÁLOGO -->
+                <div id="left-tab-catalog" class="p-4">
+                    <!-- Busca Instantânea + Botões Buscar e Colar -->
+                    <div class="flex items-center gap-1.5 mb-2.5">
+                        <div class="relative flex-1">
+                            <i data-lucide="search" class="w-3.5 h-3.5 text-ink-400 absolute left-3 top-2.5"></i>
+                            <input id="global-search" type="text" placeholder="Buscar música ou grupo (ex: DRIP, TWICE, Gee)..."
+                                class="w-full bg-paper-100 border border-paper-300 rounded-xl pl-8 pr-3 py-2 text-xs text-ink-950 placeholder-ink-400 focus:outline-none focus:border-ink-950 transition"
+                                oninput="applyCatalogFilters()">
+                        </div>
+                        <button type="button" onclick="openCurrentSearchInGoogle()" title="Pesquisar letra no Google"
+                            class="shrink-0 px-3 py-2 rounded-xl bg-ink-950 hover:bg-ink-800 text-white text-[11px] font-bold transition flex items-center gap-1.5">
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                            <span>Buscar</span>
+                        </button>
+                        <button type="button" onclick="switchLeftTab('paste')" title="Colar letra"
+                            class="shrink-0 px-3 py-2 rounded-xl bg-white hover:bg-paper-200 border border-paper-300 text-ink-950 text-[11px] font-bold transition flex items-center gap-1.5">
+                            <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
+                            <span>Colar</span>
+                        </button>
+                    </div>
 
-            <!-- PAINEL 1: QUEM FICOU COM QUAL IDOL? -->
-            <section class="editorial-card rounded-2xl p-4 sm:p-6">
-                <div class="flex flex-wrap items-start justify-between gap-3 pb-4 mb-4 border-b border-paper-300">
+                    <!-- Filtros: Todos / Par / Ímpar / Solista -->
+                    <div class="flex flex-wrap gap-1.5 mb-3">
+                        <button type="button" onclick="setParityFilter('all')" id="filter-all" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-ink-950 text-white border border-ink-950">Todos</button>
+                        <button type="button" onclick="setParityFilter('even')" id="filter-even" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-ink-700 border border-paper-300 hover:bg-paper-200">Par</button>
+                        <button type="button" onclick="setParityFilter('odd')" id="filter-odd" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-ink-700 border border-paper-300 hover:bg-paper-200">Ímpar</button>
+                        <button type="button" onclick="setParityFilter('solo')" id="filter-solo" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-ink-700 border border-paper-300 hover:bg-paper-200">Solista</button>
+                    </div>
+
+                    <!-- Lista das 119 músicas -->
+                    <div id="catalog-list" class="space-y-1.5 max-h-[520px] overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- ABA 2: COLAR LETRA -->
+                <div id="left-tab-paste" class="p-4 hidden space-y-3">
                     <div>
-                        <div class="flex items-center gap-2 mb-1">
-                            <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-600" id="header-group-name">NEWJEANS</span>
-                            <span class="text-paper-300">•</span>
-                            <span class="text-[11px] font-medium text-ink-600" id="header-group-gen">4th Gen</span>
-                        </div>
-                        <h2 id="header-song-title" class="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-ink-950">Supernatural</h2>
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-ink-500 mb-1">Nome da música</label>
+                        <input id="custom-song-title-input" type="text" placeholder="Ex: DRIP"
+                            class="w-full bg-paper-100 border border-paper-300 rounded-xl px-3 py-2 text-xs font-semibold text-ink-950 focus:outline-none focus:border-ink-950">
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="shuffleIdolAssignment()"
-                            class="px-3 py-2 rounded-xl bg-white hover:bg-paper-100 border border-paper-300 text-xs font-semibold text-ink-950 transition flex items-center gap-1.5">
-                            <i data-lucide="repeat" class="w-3.5 h-3.5"></i> Alternar Idols
-                        </button>
-                        <button onclick="copyCompleteDistribution()"
-                            class="px-3 py-2 rounded-xl bg-white hover:bg-paper-100 border border-paper-300 text-xs font-semibold text-ink-950 transition flex items-center gap-1.5">
-                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar Texto
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Título & Badge Par/Ímpar -->
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-ink-800">
-                        Quem ficou com qual idol
-                    </h3>
-                    <span id="roster-mode-label" class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded bg-odd-soft text-odd-text border border-odd-border">
-                        Grupo Ímpar: 2 fixas cada + 1 rotativa
-                    </span>
-                </div>
-
-                <!-- Grid de Cards das Idols -->
-                <div id="idol-roster-container" class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4"></div>
-
-                <!-- Mapa de Turnos da Idol Ímpar -->
-                <div id="odd-wildcard-timeline" class="hidden mb-4 p-3.5 rounded-xl bg-odd-soft/60 border border-odd-border">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                        <span class="text-xs font-bold text-odd-text">
-                            Turnos da Idol Ímpar (<span id="wildcard-idol-name">Hyein</span>):
-                        </span>
-                        <span class="text-[11px] text-odd-text/80">Alterna para quem não cantou na linha anterior</span>
-                    </div>
-                    <div id="wildcard-turns-list" class="flex flex-wrap gap-1.5"></div>
-                </div>
-
-                <!-- Barra de Equilíbrio Minimalista -->
-                <div class="bg-paper-100 p-3 rounded-xl border border-paper-300">
-                    <div class="flex justify-between text-xs font-bold mb-1.5">
-                        <span class="text-p1-text"><span id="stat-p1-label">Você</span>: <span id="stat-p1-lines">0</span> linhas (<span id="stat-p1-pct">50%</span>)</span>
-                        <span class="text-odd-text hidden" id="stat-both-wrapper">Juntas: <span id="stat-both-lines">0</span></span>
-                        <span class="text-p2-text"><span id="stat-p2-label">Amiga</span>: <span id="stat-p2-lines">0</span> linhas (<span id="stat-p2-pct">50%</span>)</span>
-                    </div>
-                    <div class="w-full h-2.5 bg-paper-200 rounded-full overflow-hidden flex">
-                        <div id="progress-p1" class="h-full bg-p1 transition-all duration-300" style="width: 50%"></div>
-                        <div id="progress-both" class="h-full bg-odd transition-all duration-300" style="width: 0%"></div>
-                        <div id="progress-p2" class="h-full bg-p2 transition-all duration-300" style="width: 50%"></div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- PAINEL 2: CARD PRONTO PARA POSTAR (TIKTOK / INSTAGRAM / STORIES) -->
-            <section id="post-card-section" class="editorial-card rounded-2xl p-4 sm:p-6">
-                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-paper-300">
                     <div>
-                        <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-ink-400">EXPORTAÇÃO VISUAL</span>
-                        <h3 class="font-display text-base sm:text-lg font-extrabold text-ink-950">Card Pronto para Postar</h3>
-                        <p class="text-xs text-ink-600">Layout limpo em fundo branco para postar no TikTok, Reels, Stories ou X</p>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-[10px] font-bold uppercase tracking-wider text-ink-500">Cole a letra aqui</label>
+                            <button type="button" onclick="openCurrentSearchInGoogle()" class="text-[11px] font-bold underline text-ink-900">Buscar no Google</button>
+                        </div>
+                        <textarea id="raw-lyrics-textarea" rows="12" placeholder="Cole a letra da música (com ou sem [Intro], [Verse], [Pre-Chorus], [Chorus], [Bridge])...&#10;&#10;Ao salvar, ela fica gravada automaticamente neste navegador vinculada à música selecionada."
+                            class="w-full bg-paper-100 border border-paper-300 rounded-xl p-3 text-xs text-ink-950 leading-relaxed focus:outline-none focus:border-ink-950 resize-y"></textarea>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2">
-                        <!-- Alternador de Formato 9:16 vs 4:5 -->
-                        <div class="flex items-center bg-paper-100 p-1 rounded-xl border border-paper-300 text-[11px] font-bold">
-                            <button onclick="setPostCardRatio('4:5')" id="ratio-btn-45" class="px-2.5 py-1 rounded-lg bg-white text-ink-950 shadow-sm border border-paper-300">
-                                4:5 Feed
-                            </button>
-                            <button onclick="setPostCardRatio('9:16')" id="ratio-btn-916" class="px-2.5 py-1 rounded-lg text-ink-600 hover:text-ink-950">
-                                9:16 Stories
-                            </button>
-                        </div>
-
-                        <button onclick="downloadPostCardPNG()" id="download-png-btn"
-                            class="px-4 py-2 rounded-xl bg-ink-950 hover:bg-ink-800 text-white text-xs font-bold transition flex items-center gap-1.5">
-                            <i data-lucide="download" class="w-3.5 h-3.5"></i> Baixar Imagem PNG
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Área Centralizada de Pré-visualização do Post -->
-                <div class="bg-paper-100 border border-paper-300 rounded-2xl p-4 sm:p-6 flex justify-center overflow-x-auto">
-                    <div id="post-preview-capture" class="w-[340px] sm:w-[380px] bg-white border border-paper-300 rounded-2xl p-6 flex flex-col justify-between shadow-sm">
-                        <!-- Topo Editorial do Post -->
-                        <div>
-                            <div class="flex items-center justify-between border-b border-ink-950 pb-3 mb-4">
-                                <div>
-                                    <p class="font-mono text-[10px] font-bold uppercase tracking-widest text-ink-600">LINE DISTRIBUTION</p>
-                                    <h4 id="card-group-name" class="font-display text-lg font-extrabold tracking-tight text-ink-950 uppercase">NEWJEANS</h4>
-                                </div>
-                                <span id="card-parity-tag" class="font-mono text-[10px] font-bold px-2 py-1 rounded bg-paper-200 text-ink-950 border border-paper-300">
-                                    5 MEMBERS
-                                </span>
-                            </div>
-
-                            <!-- Nome da Música -->
-                            <div class="mb-5">
-                                <span class="font-mono text-[10px] uppercase tracking-wider text-ink-400">TRACK</span>
-                                <p id="card-song-title" class="font-display text-2xl font-extrabold text-ink-950 leading-tight">Supernatural</p>
-                            </div>
-
-                            <!-- Divisão de Idols no Card -->
-                            <div class="space-y-2.5 mb-5">
-                                <!-- Cantora 1 -->
-                                <div class="p-3 rounded-xl bg-p1-soft/70 border border-p1-border">
-                                    <div class="flex items-center justify-between mb-1">
-                                        <span id="card-p1-name" class="text-xs font-extrabold text-p1-text uppercase tracking-wide">VOCÊ</span>
-                                        <span id="card-p1-pct" class="font-mono text-xs font-bold text-p1-text">50% • 8 linhas</span>
-                                    </div>
-                                    <p id="card-p1-idols" class="text-xs font-semibold text-ink-950">Minji, Hanni</p>
-                                </div>
-
-                                <!-- Cantora 2 -->
-                                <div class="p-3 rounded-xl bg-p2-soft/70 border border-p2-border">
-                                    <div class="flex items-center justify-between mb-1">
-                                        <span id="card-p2-name" class="text-xs font-extrabold text-p2-text uppercase tracking-wide">AMIGA</span>
-                                        <span id="card-p2-pct" class="font-mono text-xs font-bold text-p2-text">50% • 8 linhas</span>
-                                    </div>
-                                    <p id="card-p2-idols" class="text-xs font-semibold text-ink-950">Danielle, Haerin</p>
-                                </div>
-
-                                <!-- Idol Ímpar (aparece quando o grupo tem número ímpar) -->
-                                <div id="card-odd-box" class="p-3 rounded-xl bg-odd-soft/80 border border-odd-border">
-                                    <div class="flex items-center justify-between mb-1">
-                                        <span class="font-mono text-[10px] font-bold text-odd-text uppercase">IDOL ÍMPAR (ROTATIVA)</span>
-                                        <span id="card-odd-split" class="font-mono text-[11px] font-bold text-odd-text">2x / 2x</span>
-                                    </div>
-                                    <p id="card-odd-idol" class="text-xs font-extrabold text-ink-950">Hyein</p>
-                                </div>
-                            </div>
-
-                            <!-- Trecho Destaque da Letra Dividida -->
-                            <div id="card-lyrics-snippet-box" class="border-t border-paper-300 pt-3.5">
-                                <p class="font-mono text-[10px] font-bold uppercase tracking-wider text-ink-400 mb-2">DESTAQUE DA DIVISÃO</p>
-                                <div id="card-lyrics-snippet" class="space-y-1.5 text-[11px] leading-snug"></div>
-                            </div>
-                        </div>
-
-                        <!-- Rodapé Minimalista do Post -->
-                        <div class="mt-5 pt-3 border-t border-paper-300 flex items-center justify-between text-[10px] font-mono text-ink-400">
-                            <span>K-POP LINE SPLIT</span>
-                            <span id="card-total-lines">16 LINES TOTAL</span>
-                        </div>
-                    </div>
+                    <button type="button" onclick="parsePastedLyricsAndSave()" class="w-full py-2.5 rounded-xl bg-ink-950 hover:bg-ink-800 text-white text-xs font-bold transition flex items-center justify-center gap-2">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <span>Detectar Seções, Dividir & Salvar</span>
+                    </button>
+                    <p class="text-[11px] text-ink-500 text-center">
+                        A letra fica salva no <strong>localStorage</strong> do seu navegador para essa música.
+                    </p>
                 </div>
             </section>
 
-            <!-- PAINEL 3: EDITOR DE ESTRUTURA & LETRA -->
-            <section class="editorial-card rounded-2xl p-4 sm:p-6">
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-paper-300">
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="text-xs font-extrabold text-ink-950 mr-1">Estrutura:</span>
-                        <button onclick="quickRepeatSection('Chorus')"
-                            class="px-2.5 py-1.5 rounded-lg bg-paper-100 hover:bg-paper-200 border border-paper-300 text-[11px] font-semibold text-ink-950 transition">
-                            + Repetir Refrão
-                        </button>
-                        <button onclick="quickRepeatSection('Pre-Chorus')"
-                            class="px-2.5 py-1.5 rounded-lg bg-paper-100 hover:bg-paper-200 border border-paper-300 text-[11px] font-semibold text-ink-950 transition">
+            <!-- COLUNA DIREITA: EDITOR ESTRUTURAL & LINHAS DIVIDIDAS -->
+            <section class="lg:col-span-7 bg-white border border-paper-300 rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-paper-300">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 id="current-song-title" class="font-display font-extrabold text-xl text-ink-950">—</h2>
+                            <span id="saved-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-ink-950 text-white">Salva</span>
+                        </div>
+                        <p id="current-song-meta" class="text-xs text-ink-500 mt-0.5">Selecione uma música no catálogo</p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="duplicateSectionByType('Pre-Chorus')" class="px-2.5 py-1.5 rounded-xl bg-paper-100 hover:bg-paper-200 border border-paper-300 text-[11px] font-bold text-ink-900">
                             + Repetir Pré-Refrão
                         </button>
-                        <button onclick="addNewEmptySection('Intro')"
-                            class="px-2.5 py-1.5 rounded-lg bg-paper-100 hover:bg-paper-200 border border-paper-300 text-[11px] font-semibold text-ink-950 transition">
-                            + Intro
+                        <button type="button" onclick="duplicateSectionByType('Chorus')" class="px-2.5 py-1.5 rounded-xl bg-paper-100 hover:bg-paper-200 border border-paper-300 text-[11px] font-bold text-ink-900">
+                            + Repetir Refrão
                         </button>
-                        <button onclick="addNewEmptySection('Bridge')"
-                            class="px-2.5 py-1.5 rounded-lg bg-paper-100 hover:bg-paper-200 border border-paper-300 text-[11px] font-semibold text-ink-950 transition">
-                            + Bridge
+                        <button type="button" onclick="openCurrentSearchInGoogle()" class="px-2.5 py-1.5 rounded-xl bg-ink-950 hover:bg-ink-800 text-white text-[11px] font-bold">
+                            Buscar Letra
                         </button>
-                    </div>
-
-                    <!-- Filtro de Visualização -->
-                    <div class="flex items-center gap-1 bg-paper-100 p-1 rounded-xl border border-paper-300 text-[11px] font-semibold">
-                        <button onclick="setLineFilter('all')" id="lfilter-all" class="px-2.5 py-1 rounded-lg bg-white text-ink-950 shadow-sm border border-paper-300">Todas</button>
-                        <button onclick="setLineFilter('p1')" id="lfilter-p1" class="px-2.5 py-1 rounded-lg text-ink-600 hover:text-ink-950">Só <span class="p1-short">Você</span></button>
-                        <button onclick="setLineFilter('p2')" id="lfilter-p2" class="px-2.5 py-1 rounded-lg text-ink-600 hover:text-ink-950">Só <span class="p2-short">Amiga</span></button>
                     </div>
                 </div>
 
-                <!-- Seções Editáveis -->
-                <div id="sections-editor-list" class="space-y-4"></div>
+                <!-- Lista de Seções da Música -->
+                <div id="sections-container" class="space-y-4 max-h-[640px] overflow-y-auto pr-1"></div>
             </section>
-
         </div>
     </main>
 
-    <footer class="text-center py-6 text-[11px] text-ink-400 border-t border-paper-300 mt-8 bg-paper-100">
-        K-Pop Line Split • Catálogo Exclusivo de Girl Groups (2ª a 5ª Geração) • Divisão Par & Ímpar
-    </footer>
+    <!-- MODAL: CARD PRONTO PARA POSTAR (CANVAS PNG) -->
+    <div id="post-card-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="bg-white border border-paper-300 rounded-2xl max-w-2xl w-full p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="font-display font-extrabold text-lg text-ink-950">Card Pronto para Postar</h3>
+                    <p class="text-xs text-ink-500">Fundo branco editorial em alta resolução.</p>
+                </div>
+                <button type="button" onclick="closePostCardModal()" class="p-2 rounded-xl hover:bg-paper-200 text-ink-700">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex gap-2">
+                    <button type="button" id="fmt-feed" onclick="setCardFormat('feed')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-ink-950 text-white">4:5 Feed (1080×1350)</button>
+                    <button type="button" id="fmt-story" onclick="setCardFormat('story')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-paper-100 border border-paper-300 text-ink-800">9:16 Stories (1080×1920)</button>
+                </div>
+                <button type="button" onclick="downloadCardPNG()" class="px-4 py-2 rounded-xl bg-ink-950 hover:bg-ink-800 text-white text-xs font-bold flex items-center gap-1.5">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Baixar Imagem PNG</span>
+                </button>
+            </div>
+
+            <div class="flex justify-center bg-paper-100 border border-paper-300 rounded-2xl p-4">
+                <canvas id="export-canvas" class="max-h-[420px] w-auto rounded-lg shadow-sm border border-paper-300"></canvas>
+            </div>
+        </div>
+    </div>
 
     <script>
         // =========================================================================
-        // 1. BANCO DE DADOS DE GIRL GROUPS DE K-POP (22 GRUPOS)
+        // BANCO DE DADOS: GRUPOS & SOLISTAS + TODAS AS 119 MÚSICAS
         // =========================================================================
         const KPOP_GROUPS = [
-            { id: 'newjeans', name: 'NewJeans', gen: '4th Gen • ADOR', members: ['Minji', 'Hanni', 'Danielle', 'Haerin', 'Hyein'] },
-            { id: 'twice', name: 'TWICE', gen: '3rd Gen • JYP', members: ['Nayeon', 'Jeongyeon', 'Momo', 'Sana', 'Jihyo', 'Mina', 'Dahyun', 'Chaeyoung', 'Tzuyu'] },
-            { id: 'lesserafim', name: 'LE SSERAFIM', gen: '4th Gen • Source Music', members: ['Sakura', 'Kim Chaewon', 'Huh Yunjin', 'Kazuha', 'Hong Eunchae'] },
-            { id: 'aespa', name: 'aespa', gen: '4th Gen • SM', members: ['Karina', 'Giselle', 'Winter', 'Ningning'] },
-            { id: 'blackpink', name: 'BLACKPINK', gen: '3rd Gen • YG', members: ['Jisoo', 'Jennie', 'Rosé', 'Lisa'] },
-            { id: 'babymonster', name: 'BABYMONSTER', gen: '5th Gen • YG', members: ['Ruka', 'Pharita', 'Asa', 'Ahyeon', 'Rami', 'Rora', 'Chiquita'] },
-            { id: 'illit', name: 'ILLIT', gen: '5th Gen • BELIFT LAB', members: ['Yunah', 'Minju', 'Moka', 'Wonhee', 'Iroha'] },
-            { id: 'itzy', name: 'ITZY', gen: '4th Gen • JYP', members: ['Yeji', 'Lia', 'Ryujin', 'Chaeryeong', 'Yuna'] },
-            { id: 'redvelvet', name: 'Red Velvet', gen: '3rd Gen • SM', members: ['Irene', 'Seulgi', 'Wendy', 'Joy', 'Yeri'] },
-            { id: 'gidle', name: '(G)I-DLE', gen: '4th Gen • Cube', members: ['Miyeon', 'Minnie', 'Soyeon', 'Yuqi', 'Shuhua'] },
-            { id: 'ive', name: 'IVE', gen: '4th Gen • Starship', members: ['An Yujin', 'Gaeul', 'Rei', 'Jang Wonyoung', 'Liz', 'Leeseo'] },
-            { id: 'nmixx', name: 'NMIXX', gen: '4th Gen • JYP', members: ['Lily', 'Haewon', 'Sullyoon', 'Bae', 'Jiwoo', 'Kyujin'] },
-            { id: 'kissoflife', name: 'KISS OF LIFE', gen: '5th Gen • S2', members: ['Julie', 'Natty', 'Belle', 'Haneul'] },
-            { id: 'viviz', name: 'VIVIZ', gen: '3rd/4th Gen • BPM', members: ['Eunha', 'SinB', 'Umji'] },
-            { id: 'dreamcatcher', name: 'DREAMCATCHER', gen: '3rd Gen • DCC', members: ['JiU', 'SuA', 'Siyeon', 'Handong', 'Yoohyeon', 'Dami', 'Gahyun'] },
-            { id: 'stayc', name: 'STAYC', gen: '4th Gen • High Up', members: ['Sumin', 'Sieun', 'Isa', 'Seeun', 'Yoon', 'J'] },
-            { id: 'katseye', name: 'KATSEYE', gen: 'Global K-Pop • HYBE', members: ['Sophia', 'Manon', 'Daniela', 'Lara', 'Megan', 'Yoonchae'] },
-            { id: 'snsd', name: "Girls' Generation (SNSD)", gen: '2nd Gen • SM', members: ['Taeyeon', 'Sunny', 'Tiffany', 'Hyoyeon', 'Yuri', 'Sooyoung', 'Yoona', 'Seohyun'] },
-            { id: 'mamamoo', name: 'MAMAMOO', gen: '3rd Gen • RBW', members: ['Solar', 'Moonbyul', 'Wheein', 'Hwasa'] },
-            { id: 'everglow', name: 'EVERGLOW', gen: '4th Gen • Yuehua', members: ['E:U', 'Sihyeon', 'Mia', 'Onda', 'Aisha', 'Yiren'] },
-            { id: 'kep1er', name: 'Kep1er', gen: '4th Gen • WakeOne', members: ['Yujin', 'Xiaoting', 'Chaehyun', 'Dayeon', 'Hikaru', 'Huening Bahiyyih', 'Youngeun'] },
-            { id: 'triples', name: 'tripleS (Unit 5)', gen: '5th Gen • MODHAUS', members: ['Yooyeon', 'Seoyeon', 'Nakyoung', 'Dahyun', 'Sohyun'] }
+            { id: 'yena', name: 'YENA', members: ['Yena'] },
+            { id: 'lesserafim', name: 'LE SSERAFIM', members: ['Chaewon', 'Sakura', 'Yunjin', 'Kazuha', 'Eunchae'] },
+            { id: 'babymonster', name: 'BABYMONSTER', members: ['Ruka', 'Pharita', 'Asa', 'Ahyeon', 'Rami', 'Rora', 'Chiquita'] },
+            { id: 'meovv', name: 'MEOVV', members: ['Sooin', 'Gawon', 'Anna', 'Narin', 'Ella'] },
+            { id: 'jisoo', name: 'JISOO', members: ['Jisoo'] },
+            { id: 'twice', name: 'TWICE', members: ['Nayeon', 'Jeongyeon', 'Momo', 'Sana', 'Jihyo', 'Mina', 'Dahyun', 'Chaeyoung', 'Tzuyu'] },
+            { id: 'hearts2hearts', name: 'Hearts2Hearts', members: ['Jiwoo', 'Carmen', 'Yuha', 'Stella', 'Juun', 'A-na', 'Ian', 'Ye-on'] },
+            { id: 'idle', name: 'i-dle', members: ['Miyeon', 'Minnie', 'Soyeon', 'Yuqi', 'Shuhua'] },
+            { id: 'illit', name: 'ILLIT', members: ['Yunah', 'Minju', 'Moka', 'Wonhee', 'Iroha'] },
+            { id: 'ioi', name: 'I.O.I', members: ['Nayoung', 'Chungha', 'Sejeong', 'Chaeyeon', 'Kyulkyung', 'Sohye', 'Yeonjung', 'Yoojung', 'Mina', 'Doyeon', 'Somi'] },
+            { id: 'kissoflife', name: 'KISS OF LIFE', members: ['Julie', 'Natty', 'Belle', 'Haneul'] },
+            { id: 'momoland', name: 'MOMOLAND', members: ['Hyebin', 'Jane', 'Nayun', 'JooE', 'Ahin', 'Nancy'] },
+            { id: 'newjeans', name: 'NewJeans', members: ['Minji', 'Hanni', 'Danielle', 'Haerin', 'Hyein'] },
+            { id: 'nmixx', name: 'NMIXX', members: ['Lily', 'Haewon', 'Sullyoon', 'Bae', 'Jiwoo', 'Kyujin'] },
+            { id: 'blackpink', name: 'BLACKPINK', members: ['Jisoo', 'Jennie', 'Rosé', 'Lisa'] },
+            { id: 'redvelvet', name: 'Red Velvet', members: ['Irene', 'Seulgi', 'Wendy', 'Joy', 'Yeri'] },
+            { id: 'gfriend', name: 'GFRIEND', members: ['Sowon', 'Yerin', 'Eunha', 'Yuju', 'SinB', 'Umji'] },
+            { id: 'stayc', name: 'STAYC', members: ['Sumin', 'Sieun', 'Isa', 'Seeun', 'Yoon', 'J'] },
+            { id: 'ive', name: 'IVE', members: ['Yujin', 'Gaeul', 'Rei', 'Wonyoung', 'Liz', 'Leeseo'] },
+            { id: 'izone', name: 'IZ*ONE', members: ['Eunbi', 'Sakura', 'Hyewon', 'Yena', 'Chaeyeon', 'Chaewon', 'Minju', 'Nako', 'Hitomi', 'Yuri', 'Yujin', 'Wonyoung'] },
+            { id: 'aespa', name: 'aespa', members: ['Karina', 'Giselle', 'Winter', 'Ningning'] },
+            { id: 'itzy', name: 'ITZY', members: ['Yeji', 'Lia', 'Ryujin', 'Chaeryeong', 'Yuna'] },
+            { id: 'uspeer', name: 'USPEER', members: ['Yeowon', 'Soee', 'Sian', 'Seoyu', 'Daon', 'Chaena', 'Roa'] },
+            { id: 'missa', name: 'miss A', members: ['Fei', 'Jia', 'Min', 'Suzy'] },
+            { id: 'fx', name: 'f(x)', members: ['Victoria', 'Amber', 'Luna', 'Krystal'] },
+            { id: 'fiftyfifty', name: 'FIFTY FIFTY', members: ['Keena', 'Chanelle Moon', 'Yewon', 'Hana', 'Athena'] },
+            { id: 'snsd', name: "Girls' Generation", members: ['Taeyeon', 'Sunny', 'Tiffany', 'Hyoyeon', 'Yuri', 'Sooyoung', 'Yoona', 'Seohyun'] },
+            { id: 'xg', name: 'XG', members: ['Jurin', 'Chisa', 'Hinata', 'Harvey', 'Juria', 'Maya', 'Cocona'] },
+            { id: 'tara', name: 'T-ARA', members: ['Qri', 'Eunjung', 'Hyomin', 'Jiyeon'] },
+            { id: 'soyeon', name: 'SOYEON', members: ['Soyeon'] },
+            { id: 'got7', name: 'GOT7', members: ['Jay B', 'Mark', 'Jackson', 'Jinyoung', 'Youngjae', 'BamBam', 'Yugyeom'] },
+            { id: 'jihyo', name: 'JIHYO', members: ['Jihyo'] },
+            { id: 'bestie', name: 'BESTie', members: ['Hyeyeon', 'Uji', 'Dahye', 'Haeryung'] },
+            { id: 'sistar19', name: 'SISTAR19', members: ['Hyolyn', 'Bora'] },
+            { id: 'kara', name: 'KARA', members: ['Gyuri', 'Seungyeon', 'Nicole', 'Jiyoung', 'Youngji'] },
+            { id: 'wondergirls', name: 'Wonder Girls', members: ['Yubin', 'Yeeun', 'Sunmi', 'Hyerim'] },
+            { id: 'sistar', name: 'SISTAR', members: ['Hyolyn', 'Bora', 'Soyou', 'Dasom'] },
+            { id: 'chaeyoung', name: 'CHAEYOUNG', members: ['Chaeyoung'] },
+            { id: 'chaeryeong', name: 'CHAERYEONG', members: ['Chaeryeong'] },
+            { id: 'tuide', name: 'TUIDE', members: ['TUIDE'] },
+            { id: 'tts', name: "Girls' Generation-TTS", members: ['Taeyeon', 'Tiffany', 'Seohyun'] },
+            { id: 'exid', name: 'EXID', members: ['Solji', 'LE', 'Hani', 'Hyelin', 'Jeonghwa'] }
         ];
 
-        // =========================================================================
-        // 2. CATÁLOGO DE MÚSICAS DE K-POP COM ESTRUTURA E IDOLS REAIS
-        // =========================================================================
         const KPOP_SONGS = [
-            {
-                id: 'nj-supernatural',
-                groupId: 'newjeans',
-                title: 'Supernatural',
-                sections: [
-                    { type: 'Intro', lines: [
-                        { member: 'Hanni', text: 'Stormy night, cloudy sky, in a moment you and I' },
-                        { member: 'Danielle', text: 'One more chance, 너와 나 다시 한번 만나게' }
-                    ]},
-                    { type: 'Verse 1', lines: [
-                        { member: 'Minji', text: '서로에게 향한 시선, 마주친 그 순간' },
-                        { member: 'Haerin', text: '말하지 않아도 느껴지는 끌림' },
-                        { member: 'Hyein', text: 'Golden moon, diamond stars, in a moment you and I' }
-                    ]},
-                    { type: 'Pre-Chorus', lines: [
-                        { member: 'Danielle', text: 'Second chance, 돌고 돌아 다시 제자리로' },
-                        { member: 'Hanni', text: 'It’s supernatural, 거스를 수 없는 운명처럼' }
-                    ]},
-                    { type: 'Chorus', lines: [
-                        { member: 'Minji', text: 'Come on, come on, come on, tell me what you want' },
-                        { member: 'Haerin', text: 'We got supernatural love, supernatural love' },
-                        { member: 'Hyein', text: 'Don’t know what we’ve done, 둘만의 비밀 속으로' }
-                    ]},
-                    { type: 'Refrain', lines: [
-                        { member: 'Hanni', text: 'Na-na-na-na-na, supernatural' },
-                        { member: 'Danielle', text: 'Na-na-na-na-na, you and I' }
-                    ]},
-                    { type: 'Bridge', lines: [
-                        { member: 'Haerin', text: '시간이 멈춘 듯한 이 밤의 끝에서' },
-                        { member: 'Hyein', text: '너의 손을 놓지 않을게, forevermore' }
-                    ]}
-                ]
-            },
-            {
-                id: 'nj-supershy',
-                groupId: 'newjeans',
-                title: 'Super Shy',
-                sections: [
-                    { type: 'Intro', lines: [
-                        { member: 'Hyein', text: "I'm super shy, super shy" },
-                        { member: 'Hanni', text: "But wait a minute while I make you mine, make you mine" }
-                    ]},
-                    { type: 'Verse 1', lines: [
-                        { member: 'Minji', text: "떨리는 지금도 you're on my mind all the time" },
-                        { member: 'Danielle', text: "I wanna tell you, but I'm super shy, super shy" },
-                        { member: 'Haerin', text: "And I wanna go out with you, where you wanna go? (Huh?)" }
-                    ]},
-                    { type: 'Pre-Chorus', lines: [
-                        { member: 'Minji', text: "보이지? 내 눈이 갑자기 빛나지 when you say I'm your type" },
-                        { member: 'Danielle', text: "Tell me you're mine, yeah, you're mine" }
-                    ]},
-                    { type: 'Chorus', lines: [
-                        { member: 'Hanni', text: "I'm super shy, super shy, but wait a minute while I make you mine" },
-                        { member: 'Haerin', text: "떨리는 지금도 you're on my mind all the time" },
-                        { member: 'Hyein', text: "I wanna tell you, but I'm super shy, super shy" }
-                    ]},
-                    { type: 'Bridge', lines: [
-                        { member: 'Hanni', text: "You don't even know my name, do ya?" },
-                        { member: 'Hyein', text: "누구보다도 I'm super shy, super shy" }
-                    ]}
-                ]
-            },
-            {
-                id: 'nj-howsweet',
-                groupId: 'newjeans',
-                title: 'How Sweet',
-                sections: [
-                    { type: 'Intro', lines: [
-                        { member: 'Danielle', text: "All I know is now, 알면서 또 반복해" }
-                    ]},
-                    { type: 'Verse 1', lines: [
-                        { member: 'Minji', text: "Toxic lover, you're no better, 거울 속에 비친 나" },
-                        { member: 'Hanni', text: "이제는 벗어나려 해, no more drama" },
-                        { member: 'Hyein', text: "빛나는 태양 아래 새롭게 시작해" }
-                    ]},
-                    { type: 'Pre-Chorus', lines: [
-                        { member: 'Haerin', text: "달콤했던 기억들은 뒤로한 채" },
-                        { member: 'Danielle', text: "이제야 자유로워진 기분, yeah" }
-                    ]},
-                    { type: 'Chorus', lines: [
-                        { member: 'Hanni', text: "Don't you know how sweet it tastes? (How sweet it tastes)" },
-                        { member: 'Minji', text: "이제야 깨달았어, how sweet it tastes" },
-                        { member: 'Hyein', text: "나를 위한 시간, yeah, how sweet it tastes" }
-                    ]}
-                ]
-            },
-            {
-                id: 'twice-onespark',
-                groupId: 'twice',
-                title: 'ONE SPARK',
-                sections: [
-                    { type: 'Intro', lines: [
-                        { member: 'Nayeon', text: "Yeah, it's burning, burning, burning..." }
-                    ]},
-                    { type: 'Verse 1', lines: [
-                        { member: 'Mina', text: "차가웠던 공기 속에 피어난 작은 불씨 하나" },
-                        { member: 'Sana', text: "어둠을 밝혀주는 너의 눈빛을 봤어" },
-                        { member: 'Momo', text: "멈추지 않는 심장 소리, feel the beat" },
-                        { member: 'Tzuyu', text: "우리의 계절은 지금부터 시작이야" }
-                    ]},
-                    { type: 'Pre-Chorus', lines: [
-                        { member: 'Jeongyeon', text: "바람이 불어와도 절대 꺼지지 않아" },
-                        { member: 'Chaeyoung', text: "더 뜨겁게 타올라, light it up, light it up" },
-                        { member: 'Dahyun', text: "하늘 높이 날아올라, we shine so bright" }
-                    ]},
-                    { type: 'Chorus', lines: [
-                        { member: 'Jihyo', text: "You're my one spark, 어둠 속을 가르는 빛" },
-                        { member: 'Nayeon', text: "Bring the fire, 영원히 식지 않을 열기" },
-                        { member: 'Sana', text: "우리 함께라면 두려울 게 없어, one spark!" }
-                    ]},
-                    { type: 'Bridge', lines: [
-                        { member: 'Mina', text: "수많은 밤을 지나 여기까지 왔잖아" },
-                        { member: 'Jihyo', text: "이 불꽃은 영원할 거야, yeah!" }
-                    ]}
-                ]
-            },
-            {
-                id: 'twice-strategy',
-                groupId: 'twice',
-                title: 'Strategy',
-                sections: [
-                    { type: 'Intro', lines: [
-                        { member: 'Chaeyoung', text: "Hey boy, gonna get ya, gonna get ya real good" },
-                        { member: 'Dahyun', text: "I got a strategy, strategy" }
-                    ]},
-                    { type: 'Verse 1', lines: [
-                        { member: 'Nayeon', text: "Step one, 눈을 마주치고 살짝 미소 지어" },
-                        { member: 'Sana', text: "Step two, 네 맘속에 내 이름을 새겨" },
-                        { member: 'Momo', text: "Step three, 빠져나갈 길은 없어, baby" },
-                        { member: 'Tzuyu', text: "완벽한 타이밍에 너를 사로잡아" }
-                    ]},
-                    { type: 'Pre-Chorus', lines: [
-                        { member: 'Mina', text: "망설일 시간은 없어, 지금 다가와" },
-                        { member: 'Jeongyeon', text: "내 계획대로 움직이고 있어, watch me now" }
-                    ]},
-                    { type: 'Chorus', lines: [
-                        { member: 'Jihyo', text: "My strategy, strategy, will win you over" },
-                        { member: 'Nayeon', text: "네 심장을 노리는 나의 strategy" },
-                        { member: 'Sana', text: "One, two, three, you belong to me!" }
-                    ]}
-                ]
-            },
-            {
-                id: 'lsf-crazy',
-                groupId: 'lesserafim',
-                title: 'CRAZY',
-                sections: [
-                    { type: 'Intro', lines: [
-                        { member: 'Kim Chaewon', text: "All the girls are girling, girling" },
-                        { member: 'Sakura', text: "All the girls are girling, girling" }
-                    ]},
-                    { type: 'Verse 1', lines: [
-                        { member: 'Huh Yunjin', text: "백만 볼트 전기처럼 짜릿한 이 느낌" },
-                        { member: 'Kazuha', text: "머릿속을 비우고 리듬에 몸을 맡겨" },
-                        { member: 'Hong Eunchae', text: "누가 뭐라든 상관없어, we go crazy" }
-                    ]},
-                    { type: 'Pre-Chorus', lines: [
-                        { member: 'Kim Chaewon', text: "심장이 터질 듯이 뛰어, da-da-da-dum" },
-                        { member: 'Huh Yunjin', text: "지금 이 순간 미쳐버려, let's go!" }
-                    ]},
-                    { type: 'Chorus', lines: [
-                        { member: 'Sakura', text: "Act like an angel and dress like crazy" },
-                        { member: 'Kazuha', text: "Da-da-da-da, da-da-da-da, crazy" },
-                        { member: 'Hong Eunchae', text: "All the girls are girling, girling, crazy!" }
-                    ]}
-                ]
-            },
-            {
-                id: 'aespa-whiplash',
-                groupId: 'aespa',
-                title: 'Whiplash',
-                sections: [
-                    { type: 'Intro', lines: [
-                        { member: 'Karina', text: "One look, give 'em whiplash" },
-                        { member: 'Winter', text: "Beat drop with a big flash" }
-                    ]},
-                    { type: 'Verse 1', lines: [
-                        { member: 'Giselle', text: "집중해 좀 더, think fast, 이유 넌 이해 못 해" },
-                        { member: 'Ningning', text: "왜 이제야 알았니, 시선을 빼앗는 존재감" },
-                        { member: 'Karina', text: "단숨에 판을 뒤집어, game changer" }
-                    ]},
-                    { type: 'Pre-Chorus', lines: [
-                        { member: 'Winter', text: "멈출 수 없는 속도, feel the rush" },
-                        { member: 'Ningning', text: "준비됐니, here it comes!" }
-                    ]},
-                    { type: 'Chorus', lines: [
-                        { member: 'Karina', text: "Whip-whiplash, whip-whiplash" },
-                        { member: 'Giselle', text: "One look, give 'em whiplash" },
-                        { member: 'Winter', text: "Beat drop with a big flash" },
-                        { member: 'Ningning', text: "전부 놀라 쓰러져, whiplash!" }
-                    ]}
-                ]
-            },
-            {
-                id: 'bp-pinkvenom',
-                groupId: 'blackpink',
-                title: 'Pink Venom',
-                sections: [
-                    { type: 'Intro', lines: [
-                        { member: 'Jennie', text: "Kick in the door, waving the coco" },
-                        { member: 'Lisa', text: "팝콘이나 챙겨 껴들 생각 말고" }
-                    ]},
-                    { type: 'Verse 1', lines: [
-                        { member: 'Jennie', text: "I talk that talk, runways I walk, walk" },
-                        { member: 'Lisa', text: "눈 감고 pop, pop, 안 봐도 척" },
-                        { member: 'Jisoo', text: "One by one, then two by two" },
-                        { member: 'Rosé', text: "내 손끝 툭 하나에 다 무너지는 중" }
-                    ]},
-                    { type: 'Pre-Chorus', lines: [
-                        { member: 'Jisoo', text: "가짜 쇼 치곤 화려했지, makes no sense" },
-                        { member: 'Rosé', text: "You couldn't get a dollar outta me" }
-                    ]},
-                    { type: 'Chorus', lines: [
-                        { member: 'Jennie', text: "Taste that pink venom, taste that pink venom" },
-                        { member: 'Lisa', text: "Get 'em, get 'em, get 'em" },
-                        { member: 'Rosé', text: "Straight to ya dome like whoa, whoa, whoa" },
-                        { member: 'Jisoo', text: "Straight to ya dome like ah, ah, ah" }
-                    ]}
-                ]
-            },
-            {
-                id: 'bm-drip',
-                groupId: 'babymonster',
-                title: 'DRIP',
-                sections: [
-                    { type: 'Intro', lines: [
-                        { member: 'Ahyeon', text: "BABYMONSTER, we got that drip!" }
-                    ]},
-                    { type: 'Verse 1', lines: [
-                        { member: 'Ruka', text: "머리부터 발끝까지 빛나는 swag, check it out" },
-                        { member: 'Asa', text: "빠른 비트 위로 날아올라, no doubt, no doubt" },
-                        { member: 'Pharita', text: "시선을 사로잡는 우리만의 무대" },
-                        { member: 'Rora', text: "감출 수 없는 에너지가 흘러넘쳐" }
-                    ]},
-                    { type: 'Pre-Chorus', lines: [
-                        { member: 'Rami', text: "뜨거워진 공기 속에 심장이 뛰어" },
-                        { member: 'Chiquita', text: "모두가 기다려온 순간, let's drop it!" }
-                    ]},
-                    { type: 'Chorus', lines: [
-                        { member: 'Ahyeon', text: "Baby, got that drip, drip, drip, drip" },
-                        { member: 'Rami', text: "멈추지 않는 flow, we got that drip" },
-                        { member: 'Chiquita', text: "Look at how we shine, got that drip!" }
-                    ]}
-                ]
-            },
-            {
-                id: 'illit-magnetic',
-                groupId: 'illit',
-                title: 'Magnetic',
-                sections: [
-                    { type: 'Intro', lines: [
-                        { member: 'Wonhee', text: "Baby, I'm just trying to play it cool" },
-                        { member: 'Minju', text: "But I just can't hide that I want you" }
-                    ]},
-                    { type: 'Verse 1', lines: [
-                        { member: 'Yunah', text: "Wait a minute, 이게 뭐지? 내 맘이 네게 끌려가" },
-                        { member: 'Moka', text: "자석처럼 붙어버린 시선, 뗄 수가 없어" },
-                        { member: 'Iroha', text: "솔직하게 말할래, 너에게 직진할래" }
-                    ]},
-                    { type: 'Pre-Chorus', lines: [
-                        { member: 'Minju', text: "이끌리는 대로 움직여, super 이끌림" },
-                        { member: 'Wonhee', text: "심장 소리가 커져만 가, boom, boom, boom" }
-                    ]},
-                    { type: 'Chorus', lines: [
-                        { member: 'Moka', text: "You, you, you, you, like it's magnetic" },
-                        { member: 'Yunah', text: "U-u-u-u-u-u-u-u, super 이끌림" },
-                        { member: 'Iroha', text: "You, you, you, you, like it's magnetic!" }
-                    ]}
-                ]
-            },
-            {
-                id: 'ive-heya',
-                groupId: 'ive',
-                title: 'HEYA (해야)',
-                sections: [
-                    { type: 'Intro', lines: [
-                        { member: 'Jang Wonyoung', text: "Let's get it, look at it, pay attention" }
-                    ]},
-                    { type: 'Verse 1', lines: [
-                        { member: 'An Yujin', text: "얼어붙은 맘을 깨우는 붉은 태양" },
-                        { member: 'Rei', text: "호랑이처럼 다가와 한입에 삼켜버려" },
-                        { member: 'Gaeul', text: "그림자마저 삼킨 눈부신 빛깔" }
-                    ]},
-                    { type: 'Pre-Chorus', lines: [
-                        { member: 'Liz', text: "붉게 타오르는 하늘 아래서" },
-                        { member: 'Leeseo', text: "거침없이 떠올라, 이제 시작이야" }
-                    ]},
-                    { type: 'Chorus', lines: [
-                        { member: 'An Yujin', text: "해야, 해야, 해야, 한입에 널 삼킬 때야" },
-                        { member: 'Jang Wonyoung', text: "해야, 해야, 해야, 이미 내가 이긴 패야" },
-                        { member: 'Liz', text: "널 향해 떠오르는 해야!" }
-                    ]}
-                ]
-            },
-            {
-                id: 'gidle-queencard',
-                groupId: 'gidle',
-                title: 'Queencard',
-                sections: [
-                    { type: 'Intro', lines: [
-                        { member: 'Soyeon', text: "Hey you, 뭘 보니? 내가 좀 sexy, sexy 반했니?" },
-                        { member: 'Yuqi', text: "Ye you, 뭐 하니? 너도 내 kiss, kiss 원하니?" }
-                    ]},
-                    { type: 'Verse 1', lines: [
-                        { member: 'Minnie', text: "월 화 수 목 금 토 일 미모가 쉬지를 않네" },
-                        { member: 'Miyeon', text: "머리부터 발끝까지 눈부셔 빛이 나네" },
-                        { member: 'Shuhua', text: "Oh, 저기 언니야들 내 fashion을 따라 하네" }
-                    ]},
-                    { type: 'Pre-Chorus', lines: [
-                        { member: 'Soyeon', text: "아름다운 여자의 하루는 다 아름답네" },
-                        { member: 'Miyeon', text: "이 party에 준비된 birthday cake" }
-                    ]},
-                    { type: 'Chorus', lines: [
-                        { member: 'Yuqi', text: "I'm a Queencard, I'm a Queencard" },
-                        { member: 'Minnie', text: "I'm a, I'm a, I'm a Queencard, I'm a Queencard" },
-                        { member: 'Shuhua', text: "Take a photo, I'm a Queencard!" }
-                    ]}
-                ]
-            }
+            { id: 's000', title: 'Catch Catch', groupId: 'yena' },
+            { id: 's001', title: 'FEARLESS', groupId: 'lesserafim' },
+            { id: 's002', title: 'UNFORGIVEN (feat. Nile Rodgers)', groupId: 'lesserafim' },
+            { id: 's003', title: 'LIKE THAT', groupId: 'babymonster' },
+            { id: 's004', title: 'HANDS UP', groupId: 'meovv' },
+            { id: 's005', title: 'earthquake', groupId: 'jisoo' },
+            { id: 's006', title: 'Strategy (feat. Megan Thee Stallion)', groupId: 'twice' },
+            { id: 's007', title: 'DRIP', groupId: 'babymonster' },
+            { id: 's008', title: 'HOT SAUCE', groupId: 'babymonster' },
+            { id: 's009', title: 'FOCUS', groupId: 'hearts2hearts' },
+            { id: 's010', title: 'Mono (feat. skaiwater)', groupId: 'idle' },
+            { id: 's011', title: 'oops!', groupId: 'illit' },
+            { id: 's012', title: 'Very Very Very', groupId: 'ioi' },
+            { id: 's013', title: 'Midas Touch', groupId: 'kissoflife' },
+            { id: 's014', title: 'BAAM', groupId: 'momoland' },
+            { id: 's015', title: 'BBoom BBoom', groupId: 'momoland' },
+            { id: 's016', title: 'Attention', groupId: 'newjeans' },
+            { id: 's017', title: 'Love Me Like This', groupId: 'nmixx' },
+            { id: 's018', title: 'KNOW ABOUT ME', groupId: 'nmixx' },
+            { id: 's019', title: 'WHISTLE', groupId: 'blackpink' },
+            { id: 's020', title: 'Bad Boy', groupId: 'redvelvet' },
+            { id: 's021', title: 'MAGO', groupId: 'gfriend' },
+            { id: 's022', title: 'ASAP', groupId: 'stayc' },
+            { id: 's023', title: 'LOVE DIVE', groupId: 'ive' },
+            { id: 's024', title: 'I AM', groupId: 'ive' },
+            { id: 's025', title: 'Panorama', groupId: 'izone' },
+            { id: 's026', title: 'RUDE!', groupId: 'hearts2hearts' },
+            { id: 's027', title: 'Whiplash', groupId: 'aespa' },
+            { id: 's028', title: 'How Sweet', groupId: 'newjeans' },
+            { id: 's029', title: 'BATTER UP', groupId: 'babymonster' },
+            { id: 's030', title: 'WANNABE', groupId: 'itzy' },
+            { id: 's031', title: 'ANTIFRAGILE', groupId: 'lesserafim' },
+            { id: 's032', title: "As If It's Your Last", groupId: 'blackpink' },
+            { id: 's033', title: 'MOONLIGHT SUNRISE', groupId: 'twice' },
+            { id: 's034', title: 'SCIENTIST', groupId: 'twice' },
+            { id: 's035', title: 'Red Flavor', groupId: 'redvelvet' },
+            { id: 's036', title: '러시안 룰렛 Russian Roulette', groupId: 'redvelvet' },
+            { id: 's037', title: 'CRAZY', groupId: 'lesserafim' },
+            { id: 's038', title: 'WICKED GAME', groupId: 'uspeer' },
+            { id: 's039', title: 'Bad Girl Good Girl', groupId: 'missa' },
+            { id: 's040', title: 'Ditto', groupId: 'newjeans' },
+            { id: 's041', title: '4 Walls', groupId: 'fx' },
+            { id: 's042', title: 'Alcohol-Free', groupId: 'twice' },
+            { id: 's043', title: 'Cherish (My Love)', groupId: 'illit' },
+            { id: 's044', title: 'Cheshire', groupId: 'itzy' },
+            { id: 's045', title: 'Cosmic', groupId: 'redvelvet' },
+            { id: 's046', title: 'Cupid', groupId: 'fiftyfifty' },
+            { id: 's047', title: 'DDI RO RI', groupId: 'meovv' },
+            { id: 's048', title: 'BANG BANG', groupId: 'ive' },
+            { id: 's049', title: 'Armageddon', groupId: 'aespa' },
+            { id: 's050', title: 'Drama', groupId: 'aespa' },
+            { id: 's051', title: 'ETA', groupId: 'newjeans' },
+            { id: 's052', title: 'Eve, Psyche & The Bluebeard’s wife', groupId: 'lesserafim' },
+            { id: 's053', title: 'FANCY', groupId: 'twice' },
+            { id: 's054', title: 'Feel Special', groupId: 'twice' },
+            { id: 's055', title: 'FLOWER', groupId: 'jisoo' },
+            { id: 's056', title: 'Gee', groupId: 'snsd' },
+            { id: 's057', title: 'Genie', groupId: 'snsd' },
+            { id: 's058', title: 'Good-bye Baby', groupId: 'missa' },
+            { id: 's059', title: 'Hot Summer', groupId: 'fx' },
+            { id: 's060', title: 'Hush', groupId: 'missa' },
+            { id: 's061', title: 'HYPNOTIZE', groupId: 'xg' },
+            { id: 's062', title: 'OMG', groupId: 'newjeans' },
+            { id: 's063', title: 'Hoot', groupId: 'snsd' },
+            { id: 's064', title: "I Don't Need a Man", groupId: 'missa' },
+            { id: 's065', title: '너 때문에 미쳐', groupId: 'tara' },
+            { id: 's066', title: 'ROLY-POLY', groupId: 'tara' },
+            { id: 's067', title: 'Run Devil Run', groupId: 'snsd' },
+            { id: 's068', title: "I'm gonna TOESA (feat. Kian84)", groupId: 'soyeon' },
+            { id: 's069', title: 'DDU-DU DDU-DU', groupId: 'blackpink' },
+            { id: 's070', title: 'DIFFERENT', groupId: 'lesserafim' },
+            { id: 's071', title: 'Hare Hare', groupId: 'twice' },
+            { id: 's072', title: 'Heart Shaker', groupId: 'twice' },
+            { id: 's073', title: 'Just Right', groupId: 'got7' },
+            { id: 's074', title: "Killin' Me Good", groupId: 'jihyo' },
+            { id: 's075', title: 'Knock Knock', groupId: 'twice' },
+            { id: 's076', title: 'LEMONADE', groupId: 'aespa' },
+            { id: 's077', title: 'Likey', groupId: 'twice' },
+            { id: 's078', title: 'Lion Heart', groupId: 'snsd' },
+            { id: 's079', title: 'LOCO', groupId: 'itzy' },
+            { id: 's080', title: 'Love Options', groupId: 'bestie' },
+            { id: 's081', title: 'Ma Boy', groupId: 'sistar19' },
+            { id: 's082', title: 'Mr.Mr.', groupId: 'snsd' },
+            { id: 's083', title: 'MR.TAXI', groupId: 'snsd' },
+            { id: 's084', title: 'Mr.', groupId: 'kara' },
+            { id: 's085', title: 'Nobody', groupId: 'wondergirls' },
+            { id: 's086', title: 'Not Shy', groupId: 'itzy' },
+            { id: 's087', title: 'Oh!', groupId: 'snsd' },
+            { id: 's088', title: 'Peek-A-Boo', groupId: 'redvelvet' },
+            { id: 's089', title: 'Pink Venom', groupId: 'blackpink' },
+            { id: 's090', title: 'Pretty Girl', groupId: 'kara' },
+            { id: 's091', title: 'Psycho', groupId: 'redvelvet' },
+            { id: 's092', title: 'PSYCHO', groupId: 'babymonster' },
+            { id: 's093', title: 'Tick-Tack', groupId: 'illit' },
+            { id: 's094', title: '행복 (Happiness)', groupId: 'redvelvet' },
+            { id: 's095', title: 'Rough', groupId: 'gfriend' },
+            { id: 's096', title: 'Smart', groupId: 'lesserafim' },
+            { id: 's097', title: 'PLAYING WITH FIRE', groupId: 'blackpink' },
+            { id: 's098', title: 'Alone', groupId: 'sistar' },
+            { id: 's099', title: 'SHAKE IT', groupId: 'sistar' },
+            { id: 's100', title: 'Touch my body', groupId: 'sistar' },
+            { id: 's101', title: 'So Cool', groupId: 'sistar' },
+            { id: 's102', title: 'SHOOT (Firecracker)', groupId: 'chaeyoung' },
+            { id: 's103', title: 'SIGNAL', groupId: 'twice' },
+            { id: 's104', title: 'RUN2U', groupId: 'stayc' },
+            { id: 's105', title: 'The Boys', groupId: 'snsd' },
+            { id: 's106', title: 'SNEAKERS', groupId: 'itzy' },
+            { id: 's107', title: 'Lovesick', groupId: 'chaeryeong' },
+            { id: 's108', title: 'SUN KISS', groupId: 'tuide' },
+            { id: 's109', title: 'Super Shy', groupId: 'newjeans' },
+            { id: 's110', title: 'SPAGHETTI', groupId: 'lesserafim' },
+            { id: 's111', title: 'Supernova', groupId: 'aespa' },
+            { id: 's112', title: "Surfin' Boy", groupId: 'redvelvet' },
+            { id: 's113', title: 'Talk that Talk', groupId: 'twice' },
+            { id: 's114', title: 'TUNNEL VISION', groupId: 'itzy' },
+            { id: 's115', title: 'Twinkle', groupId: 'tts' },
+            { id: 's116', title: 'Up & Down', groupId: 'exid' },
+            { id: 's118', title: 'YES or YES', groupId: 'twice' },
+            { id: 's119', title: "You're Under Arrest", groupId: 'illit' }
         ];
 
-        // =========================================================================
-        // 3. ESTADO GLOBAL
-        // =========================================================================
+        const SECTION_TYPES = ['Intro', 'Verse', 'Pre-Chorus', 'Chorus', 'Refrain', 'Post-Chorus', 'Bridge', 'Outro'];
+        const STORAGE_KEY = 'kpop_line_split_saved_lyrics_v1';
+
         let state = {
-            selectedGroup: KPOP_GROUPS[0],
+            selectedGroup: KPOP_GROUPS[1], // LE SSERAFIM
             currentSong: null,
-            parityFilter: 'all',
-            lineFilter: 'all',
+            sections: [],
             idolShiftOffset: 0,
-            lineOverrides: {},
-            postRatio: '4:5' // '4:5' | '9:16'
+            manualAssignments: {}, // { [groupId]: { [memberName]: 'you' | 'friend' | 'odd' } }
+            parityFilter: 'all',
+            cardFormat: 'feed',
+            savedLyrics: {}
         };
 
-        window.onload = function() {
-            lucide.createIcons();
-            applyCatalogFilters();
-            selectGroup(state.selectedGroup.id);
-        };
+        // =========================================================================
+        // PERSISTÊNCIA LOCALSTORAGE
+        // =========================================================================
+        function loadSavedLyricsFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                state.savedLyrics = raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                state.savedLyrics = {};
+            }
+        }
 
+        function saveSongLyricsToStorage(songId, rawText, sections) {
+            state.savedLyrics[songId] = {
+                rawText,
+                sections,
+                updatedAt: Date.now()
+            };
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.savedLyrics));
+            } catch (e) {
+                showToast('Não foi possível salvar no navegador (limite de espaço).', '!');
+            }
+        }
+
+        // =========================================================================
+        // TOAST (sem alert)
+        // =========================================================================
         function showToast(msg, icon = '✓') {
-            const toast = document.getElementById('toast');
-            document.getElementById('toast-msg').textContent = msg;
-            document.getElementById('toast-icon').textContent = icon;
-            toast.classList.remove('hidden');
-            setTimeout(() => toast.classList.remove('translate-y-3', 'opacity-0'), 10);
+            const c = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = 'pointer-events-auto bg-ink-950 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 transition-all duration-300';
+            el.innerHTML = `<span class="opacity-80">${icon}</span><span>${msg}</span>`;
+            c.appendChild(el);
             setTimeout(() => {
-                toast.classList.add('translate-y-3', 'opacity-0');
-                setTimeout(() => toast.classList.add('hidden'), 250);
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
             }, 2800);
         }
 
-        function scrollToPostCard() {
-            const el = document.getElementById('post-card-section');
-            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        // =========================================================================
+        // BUSCA E COLAR LETRA
+        // =========================================================================
+        function getLyricsSearchUrls(groupName, songTitle) {
+            const q = encodeURIComponent(`${groupName} ${songTitle} lyrics`);
+            return {
+                google: `https://www.google.com/search?q=${q}`
+            };
+        }
+
+        function openCurrentSearchInGoogle() {
+            const typed = document.getElementById('global-search').value.trim();
+            let queryText = '';
+            if (typed) {
+                queryText = `${typed} lyrics`;
+            } else if (state.currentSong) {
+                queryText = `${state.selectedGroup.name} ${state.currentSong.title} lyrics`;
+            }
+            if (!queryText) {
+                showToast('Digite o nome da música ou selecione uma no catálogo.', '!');
+                return;
+            }
+            window.open(`https://www.google.com/search?q=${encodeURIComponent(queryText)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        function openPasteForSong(songId) {
+            const meta = KPOP_SONGS.find(s => s.id === songId);
+            if (!meta) return;
+            const g = KPOP_GROUPS.find(gr => gr.id === meta.groupId);
+            if (g && meta.groupId !== state.selectedGroup.id) {
+                state.selectedGroup = g;
+                state.idolShiftOffset = 0;
+                document.getElementById('group-select').value = g.id;
+            }
+            loadSong(songId);
+            switchLeftTab('paste');
+            document.getElementById('custom-song-title-input').value = meta.title;
+            const saved = state.savedLyrics[songId];
+            const ta = document.getElementById('raw-lyrics-textarea');
+            ta.value = saved ? saved.rawText : '';
+            ta.focus();
+            showToast(`Cole a letra de "${meta.title}" e clique em Detectar Seções!`);
         }
 
         // =========================================================================
-        // 4. FILTROS E SELEÇÃO DE GRUPOS
+        // ABAS & FILTROS DO CATÁLOGO
         // =========================================================================
+        function switchLeftTab(tab) {
+            const isCat = tab === 'catalog';
+            document.getElementById('left-tab-catalog').classList.toggle('hidden', !isCat);
+            document.getElementById('left-tab-paste').classList.toggle('hidden', isCat);
+
+            const btnCat = document.getElementById('tab-btn-catalog');
+            const btnPaste = document.getElementById('tab-btn-paste');
+            if (isCat) {
+                btnCat.className = 'flex-1 py-3 text-xs font-bold uppercase tracking-wider bg-white text-ink-950 border-b-2 border-ink-950 transition';
+                btnPaste.className = 'flex-1 py-3 text-xs font-bold uppercase tracking-wider text-ink-500 hover:text-ink-950 transition';
+            } else {
+                btnPaste.className = 'flex-1 py-3 text-xs font-bold uppercase tracking-wider bg-white text-ink-950 border-b-2 border-ink-950 transition';
+                btnCat.className = 'flex-1 py-3 text-xs font-bold uppercase tracking-wider text-ink-500 hover:text-ink-950 transition';
+            }
+        }
+
         function setParityFilter(filter) {
             state.parityFilter = filter;
-            ['all', 'odd', 'even'].forEach(f => {
-                const btn = document.getElementById(`pfilter-${f}`);
-                btn.className = f === filter
-                    ? 'py-1 rounded-lg bg-white text-ink-950 shadow-sm border border-paper-300'
-                    : 'py-1 rounded-lg text-ink-600 hover:text-ink-950';
+            ['all', 'even', 'odd', 'solo'].forEach(f => {
+                const btn = document.getElementById(`filter-${f}`);
+                if (f === filter) {
+                    btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-ink-950 text-white border border-ink-950';
+                } else {
+                    btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-ink-700 border border-paper-300 hover:bg-paper-200';
+                }
             });
             applyCatalogFilters();
+        }
+
+        function populateGroupSelect() {
+            const sel = document.getElementById('group-select');
+            sel.innerHTML = KPOP_GROUPS.map(g =>
+                `<option value="${g.id}">${g.name} (${g.members.length})</option>`
+            ).join('');
+            sel.value = state.selectedGroup.id;
+        }
+
+        function onSelectGroupChange(groupId) {
+            const g = KPOP_GROUPS.find(gr => gr.id === groupId);
+            if (!g) return;
+            state.selectedGroup = g;
+            state.idolShiftOffset = 0;
+            const firstSong = KPOP_SONGS.find(s => s.groupId === g.id);
+            if (firstSong) loadSong(firstSong.id);
+            else updateAllViews();
         }
 
         function applyCatalogFilters() {
-            const query = document.getElementById('group-search').value.toLowerCase().trim();
-            const filtered = KPOP_GROUPS.filter(g => {
-                const isOdd = g.members.length % 2 !== 0;
-                if (state.parityFilter === 'odd' && !isOdd) return false;
-                if (state.parityFilter === 'even' && isOdd) return false;
-                if (!query) return true;
+            const q = document.getElementById('global-search').value.trim().toLowerCase();
+            const list = document.getElementById('catalog-list');
+            list.innerHTML = '';
 
-                const matchGroup = g.name.toLowerCase().includes(query) || g.gen.toLowerCase().includes(query);
-                const matchMember = g.members.some(m => m.toLowerCase().includes(query));
-                const matchSong = KPOP_SONGS.some(s => s.groupId === g.id && s.title.toLowerCase().includes(query));
-                return matchGroup || matchMember || matchSong;
+            const filtered = KPOP_SONGS.filter(song => {
+                const g = KPOP_GROUPS.find(gr => gr.id === song.groupId);
+                if (!g) return false;
+                const count = g.members.length;
+                if (state.parityFilter === 'solo' && count !== 1) return false;
+                if (state.parityFilter === 'even' && (count === 1 || count % 2 !== 0)) return false;
+                if (state.parityFilter === 'odd' && (count === 1 || count % 2 === 0)) return false;
+                if (q && !song.title.toLowerCase().includes(q) && !g.name.toLowerCase().includes(q)) return false;
+                return true;
             });
 
-            const select = document.getElementById('group-select');
-            select.innerHTML = '';
-            const listToShow = filtered.length > 0 ? filtered : KPOP_GROUPS;
-
-            listToShow.forEach(g => {
-                const opt = document.createElement('option');
-                opt.value = g.id;
-                const parityText = g.members.length % 2 !== 0 ? 'ÍMPAR' : 'PAR';
-                opt.textContent = `${g.name} (${g.members.length} integrantes • ${parityText})`;
-                if (g.id === state.selectedGroup.id) opt.selected = true;
-                select.appendChild(opt);
-            });
-
-            if (filtered.length === 1 && filtered[0].id !== state.selectedGroup.id) {
-                selectGroup(filtered[0].id);
-            }
-        }
-
-        function selectGroup(groupId) {
-            const found = KPOP_GROUPS.find(g => g.id === groupId);
-            if (!found) return;
-
-            state.selectedGroup = JSON.parse(JSON.stringify(found));
-            state.idolShiftOffset = 0;
-            state.lineOverrides = {};
-
-            updateGroupHeaderUI();
-            renderGroupSongsList();
-
-            const songs = KPOP_SONGS.filter(s => s.groupId === groupId);
-            if (songs.length > 0) {
-                loadSong(songs[0].id);
-            } else {
-                createDefaultKpopStructure(state.selectedGroup);
-            }
-        }
-
-        function updateGroupHeaderUI() {
-            const members = state.selectedGroup.members;
-            const isOdd = members.length % 2 !== 0;
-
-            const badge = document.getElementById('group-count-badge');
-            if (isOdd) {
-                badge.textContent = `${members.length} INTEGRANTES • ÍMPAR`;
-                badge.className = 'font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-odd-soft text-odd-text border border-odd-border';
-            } else {
-                badge.textContent = `${members.length} INTEGRANTES • PAR`;
-                badge.className = 'font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-paper-200 text-ink-800 border border-paper-300';
-            }
-
-            const pills = document.getElementById('group-members-pills');
-            pills.innerHTML = '';
-            members.forEach((m, i) => {
-                const span = document.createElement('span');
-                span.className = 'px-2.5 py-1 rounded-lg bg-paper-100 border border-paper-300 text-[11px] font-semibold text-ink-950';
-                span.innerHTML = `<span class="font-mono text-ink-400 mr-1">${i + 1}.</span>${escapeHtml(m)}`;
-                pills.appendChild(span);
-            });
-
-            document.getElementById('selected-group-title').textContent = state.selectedGroup.name;
-        }
-
-        function toggleCustomGroupForm() {
-            const form = document.getElementById('custom-group-form');
-            form.classList.toggle('hidden');
-            if (!form.classList.contains('hidden')) {
-                document.getElementById('custom-g-name').value = state.selectedGroup.name;
-                document.getElementById('custom-g-members').value = state.selectedGroup.members.join(', ');
-            }
-        }
-
-        function saveCustomGroup() {
-            const name = document.getElementById('custom-g-name').value.trim();
-            const rawMembers = document.getElementById('custom-g-members').value
-                .split(',')
-                .map(s => s.trim())
-                .filter(Boolean);
-
-            if (!name || rawMembers.length < 2) {
-                showToast('Informe o nome e pelo menos 2 integrantes.', '!');
+            if (filtered.length === 0) {
+                list.innerHTML = `<p class="text-xs text-ink-400 text-center py-8">Nenhuma música encontrada.</p>`;
                 return;
             }
 
-            const newGroup = {
-                id: 'custom-' + Date.now(),
-                name,
-                gen: 'Grupo Personalizado',
-                members: rawMembers
-            };
-            KPOP_GROUPS.unshift(newGroup);
-            applyCatalogFilters();
-            selectGroup(newGroup.id);
-            toggleCustomGroupForm();
-            showToast(`Grupo ${name} adicionado.`);
-        }
+            filtered.forEach(song => {
+                const g = KPOP_GROUPS.find(gr => gr.id === song.groupId);
+                const isActive = state.currentSong && state.currentSong.id === song.id;
+                const isSaved = !!state.savedLyrics[song.id];
+                const urls = getLyricsSearchUrls(g.name, song.title);
 
-        // =========================================================================
-        // 5. ALGORITMO DE DIVISÃO PAR & ÍMPAR
-        // =========================================================================
-        function getIdolRoster() {
-            const rawMembers = state.selectedGroup.members;
-            const n = rawMembers.length;
-            const shifted = rawMembers.map((_, idx) => rawMembers[(idx + state.idolShiftOffset) % n]);
+                const row = document.createElement('div');
+                row.className = `flex items-center justify-between gap-2 p-2.5 rounded-xl border transition ${
+                    isActive
+                        ? 'bg-ink-950 text-white border-ink-950'
+                        : 'bg-paper-100 hover:bg-paper-200 border-paper-300 text-ink-950'
+                }`;
 
-            const isOdd = n % 2 !== 0;
-            const half = Math.floor(n / 2);
-
-            return {
-                isOdd,
-                p1Idols: shifted.slice(0, half),
-                p2Idols: shifted.slice(half, half * 2),
-                wildcardIdol: isOdd ? shifted[n - 1] : null
-            };
-        }
-
-        function shuffleIdolAssignment() {
-            state.idolShiftOffset = (state.idolShiftOffset + 1) % state.selectedGroup.members.length;
-            state.lineOverrides = {};
-            recalculateAndRender();
-            showToast('Idols alternadas entre vocês.');
-        }
-
-        function computeDistribution(song) {
-            const roster = getIdolRoster();
-            let lastSinger = 2;
-            let p1Count = 0;
-            let p2Count = 0;
-            let bothCount = 0;
-
-            const idolStats = {};
-            state.selectedGroup.members.forEach(m => {
-                idolStats[m] = { p1: 0, p2: 0, both: 0 };
-            });
-
-            const wildcardTurns = [];
-
-            const computedSections = song.sections.map((sec, secIdx) => {
-                const computedLines = sec.lines.map((line, lineIdx) => {
-                    const key = `${sec.id || secIdx}-${line.id || lineIdx}`;
-                    let singer = 1;
-                    let isWildcardTurn = false;
-                    let note = '';
-
-                    if (state.lineOverrides[key]) {
-                        singer = state.lineOverrides[key];
-                        note = 'Manual';
-                    } else if (roster.p1Idols.includes(line.member)) {
-                        singer = 1;
-                    } else if (roster.p2Idols.includes(line.member)) {
-                        singer = 2;
-                    } else if (roster.wildcardIdol && line.member === roster.wildcardIdol) {
-                        singer = (lastSinger === 1) ? 2 : 1;
-                        isWildcardTurn = true;
-                        note = `Ímpar • ${line.member}`;
-                    } else {
-                        singer = (lastSinger === 1) ? 2 : 1;
-                    }
-
-                    if (!idolStats[line.member]) {
-                        idolStats[line.member] = { p1: 0, p2: 0, both: 0 };
-                    }
-
-                    if (singer === 1) {
-                        p1Count++;
-                        idolStats[line.member].p1++;
-                        lastSinger = 1;
-                    } else if (singer === 2) {
-                        p2Count++;
-                        idolStats[line.member].p2++;
-                        lastSinger = 2;
-                    } else {
-                        bothCount++;
-                        idolStats[line.member].both++;
-                    }
-
-                    if (roster.wildcardIdol && line.member === roster.wildcardIdol) {
-                        wildcardTurns.push({
-                            sectionType: sec.type,
-                            text: line.text,
-                            singer
-                        });
-                    }
-
-                    return {
-                        ...line,
-                        overrideKey: key,
-                        singer,
-                        isWildcardTurn,
-                        note
-                    };
-                });
-
-                return { ...sec, lines: computedLines };
-            });
-
-            return {
-                roster,
-                sections: computedSections,
-                stats: {
-                    p1Count,
-                    p2Count,
-                    bothCount,
-                    total: p1Count + p2Count + bothCount,
-                    idolStats,
-                    wildcardTurns
-                }
-            };
-        }
-
-        // =========================================================================
-        // 6. EDITOR DE ESTRUTURA E LINHAS
-        // =========================================================================
-        const SECTION_TYPES = [
-            'Intro', 'Verse 1', 'Verse 2', 'Pre-Chorus', 'Chorus',
-            'Refrain', 'Post-Chorus', 'Bridge', 'Dance Break', 'Outro'
-        ];
-
-        function changeSectionType(secIdx, newType) {
-            state.currentSong.sections[secIdx].type = newType;
-            recalculateAndRender();
-            showToast(`Bloco alterado para [${newType}].`);
-        }
-
-        function duplicateSection(secIdx) {
-            const original = state.currentSong.sections[secIdx];
-            const clone = JSON.parse(JSON.stringify(original));
-            clone.id = 'sec-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
-            clone.lines.forEach((l, i) => { l.id = 'ln-' + Date.now() + '-' + i; });
-            state.currentSong.sections.splice(secIdx + 1, 0, clone);
-            recalculateAndRender();
-            showToast(`Seção [${original.type}] repetida.`);
-        }
-
-        function quickRepeatSection(targetType) {
-            if (!state.currentSong) return;
-            const idx = [...state.currentSong.sections]
-                .map((s, i) => ({ type: s.type.toLowerCase(), i }))
-                .reverse()
-                .find(item => item.type.includes(targetType.toLowerCase()));
-
-            if (idx) {
-                const clone = JSON.parse(JSON.stringify(state.currentSong.sections[idx.i]));
-                clone.id = 'sec-' + Date.now();
-                clone.lines.forEach((l, k) => { l.id = 'ln-' + Date.now() + '-' + k; });
-                state.currentSong.sections.push(clone);
-                recalculateAndRender();
-                showToast(`[${clone.type}] adicionado ao final.`);
-            } else {
-                addNewEmptySection(targetType);
-            }
-        }
-
-        function addNewEmptySection(type) {
-            if (!state.currentSong) return;
-            const defaultMember = state.selectedGroup.members[0];
-            const newSec = {
-                id: 'sec-' + Date.now(),
-                type,
-                lines: [{
-                    id: 'ln-' + Date.now(),
-                    member: defaultMember,
-                    text: `Nova linha de ${type}...`
-                }]
-            };
-            if (type === 'Intro') {
-                state.currentSong.sections.unshift(newSec);
-            } else {
-                state.currentSong.sections.push(newSec);
-            }
-            recalculateAndRender();
-            showToast(`Bloco [${type}] criado.`);
-        }
-
-        function moveSection(secIdx, direction) {
-            const target = secIdx + direction;
-            if (target < 0 || target >= state.currentSong.sections.length) return;
-            const arr = state.currentSong.sections;
-            [arr[secIdx], arr[target]] = [arr[target], arr[secIdx]];
-            recalculateAndRender();
-        }
-
-        function deleteSection(secIdx) {
-            if (state.currentSong.sections.length <= 1) {
-                showToast('Mantenha pelo menos 1 seção.', '!');
-                return;
-            }
-            state.currentSong.sections.splice(secIdx, 1);
-            recalculateAndRender();
-        }
-
-        function addLineToSection(secIdx) {
-            const members = state.selectedGroup.members;
-            const sec = state.currentSong.sections[secIdx];
-            const nextMember = members[sec.lines.length % members.length];
-            sec.lines.push({
-                id: 'ln-' + Date.now(),
-                member: nextMember,
-                text: 'Nova linha...'
-            });
-            recalculateAndRender();
-        }
-
-        function deleteLine(secIdx, lineIdx) {
-            const sec = state.currentSong.sections[secIdx];
-            if (sec.lines.length <= 1) {
-                deleteSection(secIdx);
-                return;
-            }
-            sec.lines.splice(lineIdx, 1);
-            recalculateAndRender();
-        }
-
-        function updateLineMember(secIdx, lineIdx, newMember) {
-            state.currentSong.sections[secIdx].lines[lineIdx].member = newMember;
-            recalculateAndRender();
-        }
-
-        function updateLineText(secIdx, lineIdx, newText) {
-            state.currentSong.sections[secIdx].lines[lineIdx].text = newText;
-            recalculateAndRender();
-        }
-
-        function cycleLineSinger(overrideKey, currentSinger) {
-            const next = currentSinger === 1 ? 2 : (currentSinger === 2 ? 3 : 1);
-            state.lineOverrides[overrideKey] = next;
-            recalculateAndRender();
-        }
-
-        // =========================================================================
-        // 7. CATÁLOGO E PARSER DE LETRA
-        // =========================================================================
-        function renderGroupSongsList() {
-            const container = document.getElementById('songs-catalog-list');
-            container.innerHTML = '';
-
-            const nativeSongs = KPOP_SONGS.filter(s => s.groupId === state.selectedGroup.id);
-            const otherSongs = KPOP_SONGS.filter(s => s.groupId !== state.selectedGroup.id);
-
-            nativeSongs.forEach(song => container.appendChild(buildSongButton(song, true)));
-
-            if (otherSongs.length > 0) {
-                const sep = document.createElement('div');
-                sep.className = 'pt-2.5 pb-1 font-mono text-[10px] font-bold uppercase tracking-wider text-ink-400';
-                sep.textContent = 'Adaptar outras músicas de K-Pop:';
-                container.appendChild(sep);
-                otherSongs.slice(0, 6).forEach(song => container.appendChild(buildSongButton(song, false)));
-            }
-        }
-
-        function buildSongButton(song, isOriginal) {
-            const origGroup = KPOP_GROUPS.find(g => g.id === song.groupId);
-            const isActive = state.currentSong && state.currentSong.id === song.id;
-            const totalLines = song.sections.reduce((sum, s) => sum + s.lines.length, 0);
-
-            const btn = document.createElement('button');
-            btn.onclick = () => loadSong(song.id);
-            btn.className = `w-full text-left px-3 py-2.5 rounded-xl border transition flex items-center justify-between ${
-                isActive
-                    ? 'bg-ink-950 border-ink-950 text-white'
-                    : 'bg-paper-100 hover:bg-paper-200 border-paper-300 text-ink-950'
-            }`;
-
-            btn.innerHTML = `
-                <div>
-                    <div class="text-xs font-bold flex items-center gap-1.5">
-                        ${escapeHtml(song.title)}
-                        ${isOriginal ? `<span class="font-mono text-[9px] px-1.5 py-0.2 rounded ${isActive ? 'bg-white/20 text-white' : 'bg-white border border-paper-300 text-ink-600'}">OFICIAL</span>` : ''}
+                const selectBtn = document.createElement('button');
+                selectBtn.type = 'button';
+                selectBtn.className = 'flex-1 text-left min-w-0';
+                selectBtn.onclick = () => {
+                    state.selectedGroup = g;
+                    document.getElementById('group-select').value = g.id;
+                    loadSong(song.id);
+                };
+                selectBtn.innerHTML = `
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="text-xs font-bold truncate">${song.title}</span>
+                        ${isSaved ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded ${isActive ? 'bg-white/20 text-white' : 'bg-ink-950 text-white'}">Salva</span>` : ''}
                     </div>
-                    <div class="text-[11px] ${isActive ? 'text-white/70' : 'text-ink-600'}">${origGroup ? escapeHtml(origGroup.name) : 'K-Pop'} • ${totalLines} linhas</div>
-                </div>
-                <span class="font-mono text-[11px] font-bold ${isActive ? 'text-white' : 'text-ink-400'}">→</span>
-            `;
-            return btn;
+                    <div class="text-[10px] ${isActive ? 'text-white/70' : 'text-ink-500'} truncate">
+                        ${g.name} • ${g.members.length} ${g.members.length === 1 ? 'solista' : (g.members.length % 2 === 0 ? 'par' : 'ímpar')}
+                    </div>
+                `;
+
+                const actions = document.createElement('div');
+                actions.className = 'flex items-center gap-1 shrink-0';
+                actions.innerHTML = `
+                    <a href="${urls.google}" target="_blank" rel="noopener noreferrer" title="Buscar letra no Google"
+                        onclick="event.stopPropagation()"
+                        class="px-2 py-1 rounded-lg text-[10px] font-bold border transition ${
+                            isActive
+                                ? 'bg-white/15 hover:bg-white/25 border-white/25 text-white'
+                                : 'bg-white hover:bg-paper-200 border-paper-300 text-ink-800'
+                        }">
+                        Buscar
+                    </a>
+                    <button type="button" title="Colar letra desta música"
+                        onclick="event.stopPropagation(); openPasteForSong('${song.id}')"
+                        class="px-2 py-1 rounded-lg text-[10px] font-bold border transition ${
+                            isActive
+                                ? 'bg-white text-ink-950 border-white hover:bg-paper-200'
+                                : 'bg-ink-950 hover:bg-ink-800 border-ink-950 text-white'
+                        }">
+                        Colar
+                    </button>
+                `;
+
+                row.appendChild(selectBtn);
+                row.appendChild(actions);
+                list.appendChild(row);
+            });
         }
 
-        function loadSong(songId) {
-            const found = KPOP_SONGS.find(s => s.id === songId);
-            if (!found) return;
+        // =========================================================================
+        // DIVISÃO PAR / ÍMPAR & QUEM FICOU COM QUAL IDOL
+        // =========================================================================
+        function getIdolAssignment() {
+            const members = state.selectedGroup.members;
+            const n = members.length;
+            const gId = state.selectedGroup.id;
 
-            const clone = JSON.parse(JSON.stringify(found));
-            clone.sections.forEach((sec, sIdx) => {
-                sec.id = 'sec-' + sIdx + '-' + Date.now();
-                sec.lines.forEach((ln, lIdx) => {
-                    ln.id = 'ln-' + sIdx + '-' + lIdx + '-' + Date.now();
-                });
-            });
-
-            if (found.groupId !== state.selectedGroup.id) {
-                const members = state.selectedGroup.members;
-                let cursor = 0;
-                clone.sections.forEach(sec => {
-                    sec.lines.forEach(ln => {
-                        ln.member = members[cursor % members.length];
-                        cursor++;
-                    });
-                });
+            // Se o usuário escolheu manualmente para este grupo, respeita a escolha
+            const manual = state.manualAssignments[gId];
+            if (manual && members.every(m => manual[m])) {
+                if (n === 1) {
+                    return { mode: 'solo', you: [members[0]], friend: [members[0]], odd: null };
+                }
+                const you = members.filter(m => manual[m] === 'you');
+                const friend = members.filter(m => manual[m] === 'friend');
+                const oddList = members.filter(m => manual[m] === 'odd');
+                return {
+                    mode: oddList.length > 0 ? 'odd' : 'even',
+                    you,
+                    friend,
+                    odd: oddList[0] || null
+                };
             }
 
-            state.currentSong = clone;
-            state.lineOverrides = {};
-            renderGroupSongsList();
-            recalculateAndRender();
+            const rotated = members.map((_, i) => members[(i + state.idolShiftOffset) % n]);
+
+            if (n === 1) {
+                return { mode: 'solo', you: [rotated[0]], friend: [rotated[0]], odd: null };
+            }
+            if (n % 2 === 0) {
+                const half = n / 2;
+                return { mode: 'even', you: rotated.slice(0, half), friend: rotated.slice(half), odd: null };
+            }
+            const half = Math.floor(n / 2);
+            return { mode: 'odd', you: rotated.slice(0, half), friend: rotated.slice(half, half * 2), odd: rotated[n - 1] };
         }
 
-        function createDefaultKpopStructure(group) {
+        function ensureManualAssignmentMap() {
+            const gId = state.selectedGroup.id;
+            if (!state.manualAssignments[gId]) {
+                const current = getIdolAssignment();
+                const map = {};
+                current.you.forEach(m => map[m] = 'you');
+                current.friend.forEach(m => map[m] = 'friend');
+                if (current.odd) map[current.odd] = 'odd';
+                state.manualAssignments[gId] = map;
+            }
+            return state.manualAssignments[gId];
+        }
+
+        function cycleMemberOwner(memberName) {
+            if (state.selectedGroup.members.length === 1) {
+                showToast('Solista alterna automaticamente entre vocês!', '!');
+                return;
+            }
+            const map = ensureManualAssignmentMap();
+            const cur = map[memberName] || 'you';
+            const next = cur === 'you' ? 'friend' : (cur === 'friend' ? 'odd' : 'you');
+            moveMemberToOwner(memberName, next);
+        }
+
+        function moveMemberToOwner(memberName, targetOwner) {
+            if (state.selectedGroup.members.length === 1) {
+                showToast('Solista alterna automaticamente entre vocês!', '!');
+                return;
+            }
+            const map = ensureManualAssignmentMap();
+            map[memberName] = targetOwner;
+            updateAllViews();
+            const label = targetOwner === 'you'
+                ? (document.getElementById('player-you-name').value.trim() || 'Você')
+                : (targetOwner === 'friend'
+                    ? (document.getElementById('player-friend-name').value.trim() || 'Amiga')
+                    : 'Ímpar (Rotativa)');
+            showToast(`${memberName} movida para: ${label}`);
+        }
+
+        // Eventos de Arrastar e Soltar (Drag & Drop)
+        function onIdolDragStart(event, memberName) {
+            event.dataTransfer.setData('text/plain', memberName);
+            event.dataTransfer.effectAllowed = 'move';
+        }
+
+        function onIdolDragOver(event, zone) {
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'move';
+            const el = document.getElementById(`drop-zone-${zone}`);
+            if (el) {
+                el.classList.add('border-ink-950', 'border-dashed');
+                el.classList.remove('border-paper-300');
+            }
+        }
+
+        function onIdolDragLeave(event, zone) {
+            const el = document.getElementById(`drop-zone-${zone}`);
+            if (el) {
+                el.classList.remove('border-ink-950', 'border-dashed');
+                el.classList.add('border-paper-300');
+            }
+        }
+
+        function onIdolDrop(event, zone) {
+            event.preventDefault();
+            onIdolDragLeave(event, zone);
+            const memberName = event.dataTransfer.getData('text/plain');
+            if (memberName) {
+                moveMemberToOwner(memberName, zone);
+            }
+        }
+
+        function shiftIdols() {
+            document.getElementById('card-you-idols').innerHTML = assignment.you.map(name => {
+                const safeName = name.replace(/'/g, "\\'");
+                return `<button type="button" draggable="true" ondragstart="onIdolDragStart(event, '${safeName}')" onclick="cycleMemberOwner('${safeName}')" title="Clique ou arraste para mover esta idol" class="cursor-grab active:cursor-grabbing px-2.5 py-1 rounded-lg bg-ink-950 hover:bg-ink-800 text-white text-xs font-bold transition">${name}</button>`;
+            }).join('');
+
+            document.getElementById('card-friend-idols').innerHTML = assignment.friend.map(name => {
+                const safeName = name.replace(/'/g, "\\'");
+                return `<button type="button" draggable="true" ondragstart="onIdolDragStart(event, '${safeName}')" onclick="cycleMemberOwner('${safeName}')" title="Clique ou arraste para mover esta idol" class="cursor-grab active:cursor-grabbing px-2.5 py-1 rounded-lg bg-paper-200 hover:bg-paper-300 border border-paper-300 text-ink-950 text-xs font-bold transition">${name}</button>`;
+            }).join('');
+
+            const oddBadge = document.getElementById('odd-status-badge');
+            const oddBody = document.getElementById('card-odd-idol');
+            if (assignment.mode === 'solo') {
+                oddBadge.textContent = 'Solista';
+                oddBody.textContent = `Alternância linha a linha entre ${youName} e ${friendName}.`;
+            } else if (assignment.mode === 'even') {
+                oddBadge.textContent = 'Grupo Par';
+                oddBody.textContent = 'Arraste ou clique em qualquer idol para mover para cá.';
+            } else {
+                const safeOdd = assignment.odd.replace(/'/g, "\\'");
+                oddBadge.textContent = 'Rotativa';
+                oddBody.innerHTML = `<button type="button" draggable="true" ondragstart="onIdolDragStart(event, '${safeOdd}')" onclick="cycleMemberOwner('${safeOdd}')" title="Clique ou arraste para mover esta idol" class="cursor-grab active:cursor-grabbing px-2.5 py-1 rounded-lg bg-white hover:bg-paper-200 border border-paper-300 text-ink-950 text-xs font-extrabold transition">${assignment.odd}</button> <span>alterna entre ${youName} e ${friendName}.</span>`;
+            }
+            if (assignment.you.includes(idolName)) {
+                return { who: youName, isYou: true, isOdd: false };
+            }
+            if (assignment.friend.includes(idolName)) {
+                return { who: friendName, isYou: false, isOdd: false };
+            }
+            // Idol ímpar: alterna entre você e amiga
+            const isYouTurn = globalIdx % 2 === 0;
+            return { who: isYouTurn ? youName : friendName, isYou: isYouTurn, isOdd: true };
+        }
+
+        // =========================================================================
+        // ESTRUTURA PADRÃO E PARSER DE LETRAS COLADAS
+        // =========================================================================
+        function buildDefaultSections(group) {
             const m = group.members;
             const pick = i => m[i % m.length];
-            state.currentSong = {
-                id: 'default-' + group.id,
-                groupId: group.id,
-                title: `${group.name} — Estrutura Base`,
-                sections: [
-                    { id: 's1', type: 'Intro', lines: [{ id: 'l1', member: pick(0), text: `(Intro) ${group.name}...` }]},
-                    { id: 's2', type: 'Verse 1', lines: [
-                        { id: 'l2', member: pick(1), text: 'Primeira linha do verso...' },
-                        { id: 'l3', member: pick(2), text: 'Segunda linha do verso...' }
-                    ]},
-                    { id: 's3', type: 'Pre-Chorus', lines: [{ id: 'l4', member: pick(3), text: 'Subindo para o refrão...' }]},
-                    { id: 's4', type: 'Chorus', lines: [
-                        { id: 'l5', member: pick(0), text: 'Refrão principal da música' },
-                        { id: 'l6', member: pick(4), text: 'Segunda frase do refrão' }
-                    ]}
-                ]
-            };
-            recalculateAndRender();
+            const template = [
+                { type: 'Intro', lines: [`(Intro) Cole a letra oficial de "${state.currentSong ? state.currentSong.title : 'música'}" clicando em Colar`, `Preparando entrada de ${pick(0)}`] },
+                { type: 'Verse', lines: [`Verso 1 — Linha 1 (${pick(0)})`, `Verso 1 — Linha 2 (${pick(1)})`] },
+                { type: 'Pre-Chorus', lines: [`Pré-Refrão — Linha 1 (${pick(2)})`, `Pré-Refrão — Linha 2 (${pick(3)})`] },
+                { type: 'Chorus', lines: [`Refrão — Linha 1 (${pick(0)})`, `Refrão — Linha 2 (${pick(1)})`, `Refrão — Linha 3 (${pick(2)})`, `Refrão — Linha 4 (${pick(3)})`] },
+                { type: 'Bridge', lines: [`Bridge — Linha 1 (${pick(1)})`, `Bridge — Linha 2 (${pick(2)})`] },
+                { type: 'Outro', lines: [`Outro — Encerramento (${pick(0)})`] }
+            ];
+            let counter = 0;
+            return template.map((sec, sIdx) => ({
+                id: 'sec_' + sIdx + '_' + Date.now(),
+                type: sec.type,
+                lines: sec.lines.map((txt, lIdx) => ({
+                    id: 'ln_' + sIdx + '_' + lIdx,
+                    idol: pick(counter++),
+                    text: txt
+                }))
+            }));
         }
 
-        function pickRandomSong() {
-            const native = KPOP_SONGS.filter(s => s.groupId === state.selectedGroup.id);
-            const pool = native.length > 0 ? native : KPOP_SONGS;
-            const chosen = pool[Math.floor(Math.random() * pool.length)];
-            loadSong(chosen.id);
-            showToast(`"${chosen.title}" carregada.`);
-        }
-
-        function switchLeftTab(tab) {
-            const btnSongs = document.getElementById('tab-btn-songs');
-            const btnPaste = document.getElementById('tab-btn-paste');
-            const panelSongs = document.getElementById('left-panel-songs');
-            const panelPaste = document.getElementById('left-panel-paste');
-
-            if (tab === 'songs') {
-                btnSongs.className = 'py-1.5 px-2.5 rounded-lg text-xs font-bold bg-white text-ink-950 shadow-sm border border-paper-300 flex items-center justify-center gap-1.5';
-                btnPaste.className = 'py-1.5 px-2.5 rounded-lg text-xs font-semibold text-ink-600 hover:text-ink-950 flex items-center justify-center gap-1.5';
-                panelSongs.classList.remove('hidden');
-                panelPaste.classList.add('hidden');
-            } else {
-                btnPaste.className = 'py-1.5 px-2.5 rounded-lg text-xs font-bold bg-white text-ink-950 shadow-sm border border-paper-300 flex items-center justify-center gap-1.5';
-                btnSongs.className = 'py-1.5 px-2.5 rounded-lg text-xs font-semibold text-ink-600 hover:text-ink-950 flex items-center justify-center gap-1.5';
-                panelPaste.classList.remove('hidden');
-                panelSongs.classList.add('hidden');
-            }
-        }
-
-        function fillPasteExample() {
+        function parseRawLyrics(rawText) {
             const m = state.selectedGroup.members;
-            const p = i => m[i % m.length];
-            document.getElementById('custom-song-title-input').value = `${state.selectedGroup.name} - Comeback`;
-            document.getElementById('raw-lyrics-textarea').value = `[Intro]
-[${p(0)}] Yeah, uh-huh, listen up
-[${p(1)}] ${state.selectedGroup.name} in the building
+            const pick = i => m[i % m.length];
+            const rawLines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
+            const tagRegex = /^\[(.*?)\]$/;
+            const sections = [];
+            let current = null;
+            let counter = 0;
 
-[Verse 1]
-[${p(2)}] Primeira linha do verso um
-[${p(3)}] Segunda linha do verso um
-[${p(4)}] Terceira linha completando a estrofe
+            if (rawLines.some(l => tagRegex.test(l))) {
+                rawLines.forEach(line => {
+                    const match = line.match(tagRegex);
+                    if (match) {
+                        const rawTag = match[1].toLowerCase();
+                        let type = 'Verse';
+                        if (rawTag.includes('intro')) type = 'Intro';
+                        else if (rawTag.includes('pre')) type = 'Pre-Chorus';
+                        else if (rawTag.includes('post')) type = 'Post-Chorus';
+                        else if (rawTag.includes('chorus') || rawTag.includes('refrão') || rawTag.includes('refrao')) type = 'Chorus';
+                        else if (rawTag.includes('refrain')) type = 'Refrain';
+                        else if (rawTag.includes('bridge') || rawTag.includes('ponte')) type = 'Bridge';
+                        else if (rawTag.includes('outro')) type = 'Outro';
+                        current = { id: 'sec_' + sections.length + '_' + Date.now(), type, lines: [] };
+                        sections.push(current);
+                    } else {
+                        if (!current) {
+                            current = { id: 'sec_0_' + Date.now(), type: 'Intro', lines: [] };
+                            sections.push(current);
+                        }
+                        current.lines.push({ id: 'ln_' + (counter++), idol: pick(counter), text: line });
+                    }
+                });
+                return sections.filter(s => s.lines.length > 0);
+            }
 
-[Pre-Chorus]
-[${p(0)}] Preparando para o refrão
-[${p(1)}] Sente a energia subindo agora
-
-[Chorus]
-[${p(2)}] Refrão principal da música!
-[${p(3)}] Segunda linha do refrão
-[${p(4)}] Fechando o refrão`;
+            // Sem tags: agrupa por blocos de 4 linhas
+            for (let i = 0; i < rawLines.length; i += 4) {
+                const chunk = rawLines.slice(i, i + 4);
+                let type = i === 0 ? 'Verse' : (i === 4 ? 'Pre-Chorus' : (i === 8 ? 'Chorus' : 'Verse'));
+                if (i + 4 >= rawLines.length && chunk.length <= 2) type = 'Outro';
+                sections.push({
+                    id: 'sec_' + i + '_' + Date.now(),
+                    type,
+                    lines: chunk.map(t => ({ id: 'ln_' + (counter++), idol: pick(counter), text: t }))
+                });
+            }
+            return sections;
         }
 
-        function importPastedLyrics() {
+        function parsePastedLyricsAndSave() {
+            const title = document.getElementById('custom-song-title-input').value.trim();
             const raw = document.getElementById('raw-lyrics-textarea').value.trim();
             if (!raw) {
-                showToast('Cole a letra antes de dividir.', '!');
+                showToast('Cole a letra antes de salvar!', '!');
                 return;
             }
+            const parsed = parseRawLyrics(raw);
+            state.sections = parsed;
+            if (state.currentSong) {
+                if (title) state.currentSong.title = title;
+                saveSongLyricsToStorage(state.currentSong.id, raw, parsed);
+            }
+            updateAllViews();
+            showToast('Letra estruturada e salva no navegador!');
+        }
 
-            const title = document.getElementById('custom-song-title-input').value.trim() || `${state.selectedGroup.name} — Letra Importada`;
-            const members = state.selectedGroup.members;
-            const lines = raw.split(/\r?\n/);
+        // =========================================================================
+        // CARREGAR MÚSICA & RENDERIZAÇÃO
+        // =========================================================================
+        function loadSong(songId) {
+            const meta = KPOP_SONGS.find(s => s.id === songId);
+            if (!meta) return;
+            state.currentSong = { ...meta };
+            const saved = state.savedLyrics[songId];
+            if (saved && saved.sections && saved.sections.length > 0) {
+                state.sections = JSON.parse(JSON.stringify(saved.sections));
+            } else {
+                state.sections = buildDefaultSections(state.selectedGroup);
+            }
+            updateAllViews();
+        }
 
-            const sections = [];
-            let currentSec = { id: 'sec-' + Date.now(), type: 'Verse 1', lines: [] };
-            let cursor = 0;
-
-            const secRegex = /^[\[\(\{]?\s*(intro|verse\s*\d*|verso\s*\d*|pre-?chorus|pré-?refrão|chorus|refrão|refrao|refrain|post-?chorus|bridge|ponte|dance\s*break|outro|final)\s*[\]\)\}:-]?\s*$/i;
-            const memberRegex = /^[\[\(]([^\]\)]+)[\]\)]\s*(.+)$|^([A-Za-zÀ-ÿ0-9'().:\s-]{2,20}):\s*(.+)$/;
-
-            lines.forEach((rawLine, idx) => {
-                const trimmed = rawLine.trim();
-                if (!trimmed) {
-                    if (currentSec.lines.length > 0) {
-                        sections.push(currentSec);
-                        currentSec = { id: 'sec-' + Date.now() + '-' + idx, type: 'Verse 2', lines: [] };
-                    }
-                    return;
-                }
-
-                const secMatch = trimmed.match(secRegex);
-                if (secMatch) {
-                    if (currentSec.lines.length > 0) sections.push(currentSec);
-                    currentSec = {
-                        id: 'sec-' + Date.now() + '-' + idx,
-                        type: normalizeSectionLabel(secMatch[1]),
-                        lines: []
-                    };
-                    return;
-                }
-
-                let member = null;
-                let text = trimmed;
-                const mMatch = trimmed.match(memberRegex);
-                if (mMatch) {
-                    const candidate = (mMatch[1] || mMatch[3] || '').trim();
-                    const rest = (mMatch[2] || mMatch[4] || '').trim();
-                    if (!secRegex.test(candidate)) {
-                        member = candidate;
-                        text = rest;
-                    }
-                }
-
-                if (!member) {
-                    member = members[cursor % members.length];
-                    cursor++;
-                }
-
-                currentSec.lines.push({
-                    id: 'ln-' + Date.now() + '-' + idx,
-                    member,
-                    text
-                });
-            });
-
-            if (currentSec.lines.length > 0) sections.push(currentSec);
-
-            state.currentSong = {
-                id: 'imported-' + Date.now(),
-                groupId: state.selectedGroup.id,
-                title,
-                sections
+        function duplicateSectionByType(type) {
+            const found = state.sections.find(s => s.type === type);
+            if (!found) {
+                showToast(`Nenhuma seção "${type}" encontrada para repetir.`, '!');
+                return;
+            }
+            const copy = {
+                id: 'sec_dup_' + Date.now(),
+                type: found.type,
+                lines: found.lines.map((l, i) => ({ ...l, id: 'ln_dup_' + Date.now() + '_' + i }))
             };
-            state.lineOverrides = {};
-            recalculateAndRender();
-            switchLeftTab('songs');
-            showToast('Letra importada e dividida.');
+            state.sections.push(copy);
+            if (state.currentSong && state.savedLyrics[state.currentSong.id]) {
+                saveSongLyricsToStorage(state.currentSong.id, state.savedLyrics[state.currentSong.id].rawText, state.sections);
+            }
+            updateAllViews();
+            showToast(`"${type}" repetido no final!`);
         }
 
-        function normalizeSectionLabel(label) {
-            const l = label.toLowerCase();
-            if (l.includes('intro')) return 'Intro';
-            if (l.includes('pre') || l.includes('pré')) return 'Pre-Chorus';
-            if (l.includes('post')) return 'Post-Chorus';
-            if (l.includes('refrain')) return 'Refrain';
-            if (l.includes('chorus') || l.includes('refrão') || l.includes('refrao')) return 'Chorus';
-            if (l.includes('bridge') || l.includes('ponte')) return 'Bridge';
-            if (l.includes('dance')) return 'Dance Break';
-            if (l.includes('outro') || l.includes('final')) return 'Outro';
-            return label;
+        function changeSectionType(secIdx, newType) {
+            state.sections[secIdx].type = newType;
+            if (state.currentSong && state.savedLyrics[state.currentSong.id]) {
+                saveSongLyricsToStorage(state.currentSong.id, state.savedLyrics[state.currentSong.id].rawText, state.sections);
+            }
+            renderSections();
         }
 
-        // =========================================================================
-        // 8. RENDERIZAÇÃO GERAL + ATUALIZAÇÃO DO CARD PRONTO PARA POSTAR
-        // =========================================================================
-        function setLineFilter(filter) {
-            state.lineFilter = filter;
-            ['all', 'p1', 'p2'].forEach(f => {
-                const btn = document.getElementById(`lfilter-${f}`);
-                btn.className = f === filter
-                    ? 'px-2.5 py-1 rounded-lg bg-white text-ink-950 shadow-sm border border-paper-300'
-                    : 'px-2.5 py-1 rounded-lg text-ink-600 hover:text-ink-950';
-            });
-            recalculateAndRender();
+        function cycleLineIdol(secIdx, lineIdx) {
+            const members = state.selectedGroup.members;
+            const line = state.sections[secIdx].lines[lineIdx];
+            const idx = members.indexOf(line.idol);
+            line.idol = members[(idx + 1) % members.length];
+            updateAllViews();
         }
 
-        function recalculateAndRender() {
-            if (!state.currentSong) return;
+        function updateAllViews() {
+            const youName = document.getElementById('player-you-name').value.trim() || 'Você';
+            const friendName = document.getElementById('player-friend-name').value.trim() || 'Amiga';
+            const assignment = getIdolAssignment();
 
-            const p1Name = document.getElementById('singer1-name').value.trim() || 'Você';
-            const p2Name = document.getElementById('singer2-name').value.trim() || 'Amiga';
+            document.getElementById('card-you-title').textContent = youName;
+            document.getElementById('card-friend-title').textContent = friendName;
+            document.getElementById('card-you-count').textContent = `${assignment.you.length} idol${assignment.you.length !== 1 ? 's' : ''}`;
+            document.getElementById('card-friend-count').textContent = `${assignment.friend.length} idol${assignment.friend.length !== 1 ? 's' : ''}`;
 
-            document.querySelectorAll('.p1-short').forEach(el => el.textContent = p1Name);
-            document.querySelectorAll('.p2-short').forEach(el => el.textContent = p2Name);
+            document.getElementById('card-you-idols').innerHTML = assignment.you.map(name =>
+                `<button type="button" onclick="cycleMemberOwner('${name.replace(/'/g, "\\'")}')" title="Clique para mover esta idol" class="px-2.5 py-1 rounded-lg bg-ink-950 hover:bg-ink-800 text-white text-xs font-bold transition">${name}</button>`
+            ).join('');
 
-            const { roster, sections, stats } = computeDistribution(state.currentSong);
+            document.getElementById('card-friend-idols').innerHTML = assignment.friend.map(name =>
+                `<button type="button" onclick="cycleMemberOwner('${name.replace(/'/g, "\\'")}')" title="Clique para mover esta idol" class="px-2.5 py-1 rounded-lg bg-paper-200 hover:bg-paper-300 border border-paper-300 text-ink-950 text-xs font-bold transition">${name}</button>`
+            ).join('');
 
-            document.getElementById('header-group-name').textContent = `${state.selectedGroup.name} (${state.selectedGroup.members.length} INTEGRANTES)`;
-            document.getElementById('header-group-gen').textContent = state.selectedGroup.gen;
-            document.getElementById('header-song-title').textContent = state.currentSong.title;
-
-            const rosterLabel = document.getElementById('roster-mode-label');
-            if (roster.isOdd) {
-                rosterLabel.textContent = `Grupo Ímpar: ${roster.p1Idols.length} fixas cada + 1 rotativa (${roster.wildcardIdol})`;
-                rosterLabel.className = 'font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded bg-odd-soft text-odd-text border border-odd-border';
+            const oddBadge = document.getElementById('odd-status-badge');
+            const oddBody = document.getElementById('card-odd-idol');
+            if (assignment.mode === 'solo') {
+                oddBadge.textContent = 'Solista';
+                oddBody.textContent = `Alternância linha a linha entre ${youName} e ${friendName}.`;
+            } else if (assignment.mode === 'even') {
+                oddBadge.textContent = 'Grupo Par';
+                oddBody.textContent = 'Clique no nome de qualquer idol para trocar de lado ou mover para Rotativa.';
             } else {
-                rosterLabel.textContent = `Grupo Par: ${roster.p1Idols.length} idols para cada`;
-                rosterLabel.className = 'font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded bg-paper-200 text-ink-800 border border-paper-300';
+                oddBadge.textContent = 'Rotativa';
+                oddBody.innerHTML = `<button type="button" onclick="cycleMemberOwner('${assignment.odd.replace(/'/g, "\\'")}')" title="Clique para mover esta idol" class="px-2.5 py-1 rounded-lg bg-white hover:bg-paper-200 border border-paper-300 text-ink-950 text-xs font-extrabold mr-1.5 transition">${assignment.odd}</button> alterna entre ${youName} e ${friendName}.`;
             }
 
-            renderIdolRosterCards(roster, stats, p1Name, p2Name);
-
-            const total = stats.total || 1;
-            const p1Pct = Math.round((stats.p1Count / total) * 100);
-            const bothPct = Math.round((stats.bothCount / total) * 100);
-            const p2Pct = Math.max(0, 100 - p1Pct - bothPct);
-
-            document.getElementById('stat-p1-label').textContent = p1Name;
-            document.getElementById('stat-p2-label').textContent = p2Name;
-            document.getElementById('stat-p1-lines').textContent = stats.p1Count;
-            document.getElementById('stat-p2-lines').textContent = stats.p2Count;
-            document.getElementById('stat-p1-pct').textContent = `${p1Pct}%`;
-            document.getElementById('stat-p2-pct').textContent = `${p2Pct}%`;
-
-            const bothWrapper = document.getElementById('stat-both-wrapper');
-            if (stats.bothCount > 0) {
-                bothWrapper.classList.remove('hidden');
-                document.getElementById('stat-both-lines').textContent = stats.bothCount;
-            } else {
-                bothWrapper.classList.add('hidden');
+            if (state.currentSong) {
+                document.getElementById('current-song-title').textContent = state.currentSong.title;
+                document.getElementById('current-song-meta').textContent = `${state.selectedGroup.name} • ${state.selectedGroup.members.length} integrantes`;
+                document.getElementById('saved-badge').classList.toggle('hidden', !state.savedLyrics[state.currentSong.id]);
             }
 
-            document.getElementById('progress-p1').style.width = `${p1Pct}%`;
-            document.getElementById('progress-both').style.width = `${bothPct}%`;
-            document.getElementById('progress-p2').style.width = `${p2Pct}%`;
-
-            // Atualiza também o Card Pronto para Postar
-            updatePostPreviewCard(roster, sections, stats, p1Name, p2Name, p1Pct, p2Pct);
-
-            // Renderiza Seções e Linhas
-            renderSectionsEditor(sections, p1Name, p2Name);
-            lucide.createIcons();
+            applyCatalogFilters();
+            renderSections();
         }
 
-        function renderIdolRosterCards(roster, stats, p1Name, p2Name) {
-            const container = document.getElementById('idol-roster-container');
+        function renderSections() {
+            const container = document.getElementById('sections-container');
             container.innerHTML = '';
-            container.className = roster.isOdd
-                ? 'grid grid-cols-1 md:grid-cols-3 gap-3 mb-4'
-                : 'grid grid-cols-1 md:grid-cols-2 gap-3 mb-4';
+            let globalIdx = 0;
 
-            // Card Cantora 1
-            const card1 = document.createElement('div');
-            card1.className = 'rounded-xl p-3.5 bg-p1-soft/60 border border-p1-border';
-            card1.innerHTML = `
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-extrabold text-p1-text uppercase tracking-wide">${escapeHtml(p1Name)}</span>
-                    <span class="font-mono text-[10px] font-bold text-p1-text">${roster.p1Idols.length} FIXAS</span>
-                </div>
-                <div class="flex flex-wrap gap-1.5">
-                    ${roster.p1Idols.map(idol => {
-                        const count = stats.idolStats[idol]?.p1 || 0;
-                        return `<span class="px-2.5 py-1 rounded-lg bg-white border border-p1-border text-xs font-bold text-ink-950 flex items-center gap-1.5">
-                            ${escapeHtml(idol)} <span class="font-mono text-[10px] text-p1-text">${count}x</span>
-                        </span>`;
-                    }).join('')}
-                </div>
-            `;
-            container.appendChild(card1);
-
-            // Card Cantora 2
-            const card2 = document.createElement('div');
-            card2.className = 'rounded-xl p-3.5 bg-p2-soft/60 border border-p2-border';
-            card2.innerHTML = `
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-extrabold text-p2-text uppercase tracking-wide">${escapeHtml(p2Name)}</span>
-                    <span class="font-mono text-[10px] font-bold text-p2-text">${roster.p2Idols.length} FIXAS</span>
-                </div>
-                <div class="flex flex-wrap gap-1.5">
-                    ${roster.p2Idols.map(idol => {
-                        const count = stats.idolStats[idol]?.p2 || 0;
-                        return `<span class="px-2.5 py-1 rounded-lg bg-white border border-p2-border text-xs font-bold text-ink-950 flex items-center gap-1.5">
-                            ${escapeHtml(idol)} <span class="font-mono text-[10px] text-p2-text">${count}x</span>
-                        </span>`;
-                    }).join('')}
-                </div>
-            `;
-            container.appendChild(card2);
-
-            // Card Idol Ímpar
-            const timelineBox = document.getElementById('odd-wildcard-timeline');
-            if (roster.isOdd && roster.wildcardIdol) {
-                const wIdol = roster.wildcardIdol;
-                const wStats = stats.idolStats[wIdol] || { p1: 0, p2: 0 };
-
-                const card3 = document.createElement('div');
-                card3.className = 'rounded-xl p-3.5 bg-odd-soft/80 border border-odd-border';
-                card3.innerHTML = `
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-extrabold text-odd-text uppercase tracking-wide">Idol Ímpar</span>
-                        <span class="font-mono text-[10px] font-bold text-odd-text">ROTATIVA</span>
-                    </div>
-                    <div class="flex items-center justify-between bg-white border border-odd-border rounded-lg px-2.5 py-1.5">
-                        <span class="text-xs font-extrabold text-ink-950">${escapeHtml(wIdol)}</span>
-                        <div class="flex items-center gap-1.5 font-mono text-[10px] font-bold">
-                            <span class="px-1.5 py-0.5 rounded bg-p1-soft text-p1-text">${escapeHtml(p1Name)} ${wStats.p1}x</span>
-                            <span class="px-1.5 py-0.5 rounded bg-p2-soft text-p2-text">${escapeHtml(p2Name)} ${wStats.p2}x</span>
-                        </div>
-                    </div>
-                `;
-                container.appendChild(card3);
-
-                timelineBox.classList.remove('hidden');
-                document.getElementById('wildcard-idol-name').textContent = wIdol;
-                const turnsList = document.getElementById('wildcard-turns-list');
-                turnsList.innerHTML = '';
-
-                if (stats.wildcardTurns.length === 0) {
-                    turnsList.innerHTML = `<span class="text-[11px] text-odd-text/80">Nenhuma linha atribuída a ${escapeHtml(wIdol)} ainda.</span>`;
-                } else {
-                    stats.wildcardTurns.forEach((turn, idx) => {
-                        const isP1 = turn.singer === 1;
-                        const owner = isP1 ? p1Name : (turn.singer === 2 ? p2Name : 'Juntas');
-                        const badgeClass = isP1
-                            ? 'bg-p1-soft text-p1-text border-p1-border'
-                            : (turn.singer === 2 ? 'bg-p2-soft text-p2-text border-p2-border' : 'bg-white text-ink-950 border-paper-300');
-
-                        const pill = document.createElement('span');
-                        pill.className = `px-2 py-0.5 rounded border font-mono text-[10px] font-semibold ${badgeClass}`;
-                        pill.textContent = `#${idx + 1} [${turn.sectionType}] → ${owner}`;
-                        turnsList.appendChild(pill);
-                    });
-                }
-            } else {
-                timelineBox.classList.add('hidden');
-            }
-        }
-
-        function renderSectionsEditor(sections, p1Name, p2Name) {
-            const container = document.getElementById('sections-editor-list');
-            container.innerHTML = '';
-
-            sections.forEach((sec, secIdx) => {
-                const visibleLines = sec.lines.filter(ln => {
-                    if (state.lineFilter === 'p1') return ln.singer === 1 || ln.singer === 3;
-                    if (state.lineFilter === 'p2') return ln.singer === 2 || ln.singer === 3;
-                    return true;
-                });
-
-                if (visibleLines.length === 0 && state.lineFilter !== 'all') return;
-
-                const secCard = document.createElement('div');
-                secCard.className = 'bg-paper-100 border border-paper-300 rounded-xl p-3.5 sm:p-4 space-y-2.5';
+            state.sections.forEach((sec, secIdx) => {
+                const card = document.createElement('div');
+                card.className = 'bg-paper-100 border border-paper-300 rounded-2xl p-3.5 space-y-2';
 
                 const typeOptions = SECTION_TYPES.map(t =>
-                    `<option value="${t}" ${t.toLowerCase() === sec.type.toLowerCase() ? 'selected' : ''}>${t}</option>`
+                    `<option value="${t}" ${t === sec.type ? 'selected' : ''}>${t}</option>`
                 ).join('');
 
-                const headerDiv = document.createElement('div');
-                headerDiv.className = 'flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-paper-300';
-                headerDiv.innerHTML = `
-                    <div class="flex items-center gap-2">
-                        <select onchange="changeSectionType(${secIdx}, this.value)" aria-label="Tipo da seção"
-                            class="px-2.5 py-1 rounded-lg bg-white border border-paper-300 font-mono text-xs font-bold uppercase text-ink-950 cursor-pointer focus:outline-none focus:border-ink-950">
-                            ${!SECTION_TYPES.some(t => t.toLowerCase() === sec.type.toLowerCase()) ? `<option value="${escapeHtml(sec.type)}" selected>${escapeHtml(sec.type)}</option>` : ''}
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 pb-2 border-b border-paper-300">
+                        <select onchange="changeSectionType(${secIdx}, this.value)"
+                            class="bg-white border border-paper-300 rounded-lg px-2 py-1 text-xs font-extrabold uppercase tracking-wider text-ink-950">
                             ${typeOptions}
                         </select>
-                        <span class="font-mono text-[11px] text-ink-400">${sec.lines.length} linha(s)</span>
-                    </div>
-
-                    <div class="flex items-center gap-1">
-                        <button onclick="duplicateSection(${secIdx})" title="Repetir este bloco"
-                            class="px-2.5 py-1 rounded-lg bg-white hover:bg-paper-200 border border-paper-300 text-[11px] font-semibold text-ink-950 transition flex items-center gap-1">
-                            <i data-lucide="copy-plus" class="w-3 h-3"></i> Repetir
-                        </button>
-                        <button onclick="addLineToSection(${secIdx})" title="Adicionar linha"
-                            class="p-1.5 rounded-lg bg-white hover:bg-paper-200 border border-paper-300 text-ink-800 transition">
-                            <i data-lucide="plus" class="w-3 h-3"></i>
-                        </button>
-                        <button onclick="moveSection(${secIdx}, -1)" title="Mover para cima"
-                            class="p-1.5 rounded-lg bg-white hover:bg-paper-200 border border-paper-300 text-ink-600 transition">
-                            <i data-lucide="arrow-up" class="w-3 h-3"></i>
-                        </button>
-                        <button onclick="moveSection(${secIdx}, 1)" title="Mover para baixo"
-                            class="p-1.5 rounded-lg bg-white hover:bg-paper-200 border border-paper-300 text-ink-600 transition">
-                            <i data-lucide="arrow-down" class="w-3 h-3"></i>
-                        </button>
-                        <button onclick="deleteSection(${secIdx})" title="Remover bloco"
-                            class="p-1.5 rounded-lg bg-white hover:bg-p1-soft border border-paper-300 text-ink-600 hover:text-p1 transition">
-                            <i data-lucide="trash-2" class="w-3 h-3"></i>
-                        </button>
+                        <button type="button" onclick="state.sections.splice(${secIdx}, 1); updateAllViews();"
+                            class="text-[11px] font-bold text-ink-500 hover:text-ink-950">Remover</button>
                     </div>
                 `;
-                secCard.appendChild(headerDiv);
 
-                const linesWrapper = document.createElement('div');
-                linesWrapper.className = 'space-y-2';
-
-                visibleLines.forEach(line => {
-                    const realLineIdx = sec.lines.findIndex(l => l.id === line.id);
-                    const isP1 = line.singer === 1;
-                    const isP2 = line.singer === 2;
-
-                    const singerLabel = isP1 ? p1Name : (isP2 ? p2Name : 'Juntas');
-                    const pillClass = isP1
-                        ? 'bg-p1-soft text-p1-text border-p1-border'
-                        : (isP2 ? 'bg-p2-soft text-p2-text border-p2-border' : 'bg-odd-soft text-odd-text border-odd-border');
-
-                    const memberOptions = state.selectedGroup.members.map(m =>
-                        `<option value="${escapeHtml(m)}" ${m === line.member ? 'selected' : ''}>${escapeHtml(m)}</option>`
-                    ).join('');
-
+                sec.lines.forEach((line, lineIdx) => {
+                    const singer = getSingerForLine(line.idol, globalIdx++);
                     const row = document.createElement('div');
-                    row.className = 'line-row bg-white border border-paper-300 rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+                    row.className = 'flex flex-col sm:flex-row sm:items-center gap-2 bg-white border border-paper-300 rounded-xl px-3 py-2';
                     row.innerHTML = `
-                        <div class="flex items-start sm:items-center gap-2.5 flex-1 min-w-0">
-                            <button onclick="cycleLineSinger('${line.overrideKey}', ${line.singer})"
-                                title="Clique para alternar quem canta"
-                                class="shrink-0 px-2.5 py-1 rounded-lg border text-xs font-extrabold cursor-pointer transition ${pillClass}">
-                                ${escapeHtml(singerLabel)}
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="cycleLineIdol(${secIdx}, ${lineIdx})" title="Clique para trocar idol"
+                                class="px-2 py-0.5 rounded-md text-[11px] font-bold border border-paper-300 bg-paper-100 hover:bg-paper-200 text-ink-950">
+                                ${line.idol}
                             </button>
-
-                            <div class="flex-1 min-w-0 space-y-1">
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                    <select onchange="updateLineMember(${secIdx}, ${realLineIdx}, this.value)"
-                                        aria-label="Idol da linha"
-                                        class="bg-paper-100 border border-paper-300 rounded px-2 py-0.5 text-[11px] font-bold text-ink-950 focus:outline-none focus:border-ink-950">
-                                        ${!state.selectedGroup.members.includes(line.member) ? `<option value="${escapeHtml(line.member)}" selected>${escapeHtml(line.member)}</option>` : ''}
-                                        ${memberOptions}
-                                    </select>
-                                    ${line.isWildcardTurn ? `
-                                        <span class="font-mono text-[10px] font-semibold px-1.5 py-0.2 rounded bg-odd-soft text-odd-text border border-odd-border">
-                                            ${escapeHtml(line.note)}
-                                        </span>
-                                    ` : ''}
-                                </div>
-
-                                <input type="text" value="${escapeHtml(line.text)}"
-                                    onchange="updateLineText(${secIdx}, ${realLineIdx}, this.value)"
-                                    aria-label="Texto da linha"
-                                    class="w-full bg-transparent text-xs sm:text-sm font-medium text-ink-950 focus:outline-none focus:bg-paper-100 focus:px-2 focus:py-0.5 rounded transition">
-                            </div>
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${singer.isYou ? 'bg-ink-950 text-white' : 'bg-paper-200 text-ink-900 border border-paper-300'}">
+                                ${singer.who}${singer.isOdd ? ' • Ímpar' : ''}
+                            </span>
                         </div>
-
-                        <button onclick="deleteLine(${secIdx}, ${realLineIdx})" title="Excluir linha"
-                            class="self-end sm:self-center p-1 rounded-lg text-ink-400 hover:text-p1 transition shrink-0">
-                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                        </button>
+                        <p class="text-xs text-ink-900 leading-relaxed flex-1">${line.text}</p>
                     `;
-                    linesWrapper.appendChild(row);
+                    card.appendChild(row);
                 });
 
-                secCard.appendChild(linesWrapper);
-                container.appendChild(secCard);
+                container.appendChild(card);
             });
         }
 
         // =========================================================================
-        // 9. LÓGICA DO CARD PRONTO PARA POSTAR (4:5 FEED / 9:16 STORIES + PNG)
+        // WHATSAPP COPY
         // =========================================================================
-        function setPostCardRatio(ratio) {
-            state.postRatio = ratio;
-            const btn45 = document.getElementById('ratio-btn-45');
-            const btn916 = document.getElementById('ratio-btn-916');
-            const card = document.getElementById('post-preview-capture');
-
-            if (ratio === '4:5') {
-                btn45.className = 'px-2.5 py-1 rounded-lg bg-white text-ink-950 shadow-sm border border-paper-300';
-                btn916.className = 'px-2.5 py-1 rounded-lg text-ink-600 hover:text-ink-950';
-                card.style.minHeight = '460px';
-            } else {
-                btn916.className = 'px-2.5 py-1 rounded-lg bg-white text-ink-950 shadow-sm border border-paper-300';
-                btn45.className = 'px-2.5 py-1 rounded-lg text-ink-600 hover:text-ink-950';
-                card.style.minHeight = '620px';
-            }
-            recalculateAndRender();
-        }
-
-        function updatePostPreviewCard(roster, sections, stats, p1Name, p2Name, p1Pct, p2Pct) {
-            document.getElementById('card-group-name').textContent = state.selectedGroup.name;
-            document.getElementById('card-parity-tag').textContent = `${state.selectedGroup.members.length} MEMBERS • ${roster.isOdd ? 'ODD' : 'EVEN'}`;
-            document.getElementById('card-song-title').textContent = state.currentSong.title;
-
-            document.getElementById('card-p1-name').textContent = p1Name;
-            document.getElementById('card-p1-pct').textContent = `${p1Pct}% • ${stats.p1Count} linhas`;
-            document.getElementById('card-p1-idols').textContent = roster.p1Idols.join(' • ');
-
-            document.getElementById('card-p2-name').textContent = p2Name;
-            document.getElementById('card-p2-pct').textContent = `${p2Pct}% • ${stats.p2Count} linhas`;
-            document.getElementById('card-p2-idols').textContent = roster.p2Idols.join(' • ');
-
-            const oddBox = document.getElementById('card-odd-box');
-            if (roster.isOdd && roster.wildcardIdol) {
-                oddBox.classList.remove('hidden');
-                const wStats = stats.idolStats[roster.wildcardIdol] || { p1: 0, p2: 0 };
-                document.getElementById('card-odd-idol').textContent = roster.wildcardIdol;
-                document.getElementById('card-odd-split').textContent = `${p1Name} ${wStats.p1}x • ${p2Name} ${wStats.p2}x`;
-            } else {
-                oddBox.classList.add('hidden');
-            }
-
-            // Mostra prévia de linhas do Refrão (Chorus) ou primeiras linhas
-            const chorusSec = sections.find(s => s.type.toLowerCase().includes('chorus')) || sections[0];
-            const snippetContainer = document.getElementById('card-lyrics-snippet');
-            snippetContainer.innerHTML = '';
-
-            if (chorusSec) {
-                const maxLines = state.postRatio === '9:16' ? 6 : 3;
-                chorusSec.lines.slice(0, maxLines).forEach(ln => {
-                    const who = ln.singer === 1 ? p1Name : (ln.singer === 2 ? p2Name : 'Juntas');
-                    const colorClass = ln.singer === 1 ? 'text-p1-text' : (ln.singer === 2 ? 'text-p2-text' : 'text-odd-text');
-                    const item = document.createElement('div');
-                    item.className = 'truncate text-ink-800';
-                    item.innerHTML = `<span class="font-bold ${colorClass}">${escapeHtml(who)}</span> <span class="font-mono text-[10px] text-ink-400">[${escapeHtml(ln.member)}]</span>: ${escapeHtml(ln.text)}`;
-                    snippetContainer.appendChild(item);
-                });
-            }
-
-            document.getElementById('card-total-lines').textContent = `${stats.total} LINES TOTAL`;
-        }
-
-        async function downloadPostCardPNG() {
-            const captureEl = document.getElementById('post-preview-capture');
-            const btn = document.getElementById('download-png-btn');
-            const originalHTML = btn.innerHTML;
-
-            btn.disabled = true;
-            btn.textContent = 'Gerando PNG...';
-
-            try {
-                if (typeof html2canvas === 'undefined') {
-                    throw new Error('Biblioteca de captura indisponível');
-                }
-                const canvas = await html2canvas(captureEl, {
-                    scale: 3,
-                    backgroundColor: '#FFFFFF',
-                    useCORS: true
-                });
-                const link = document.createElement('a');
-                const safeTitle = (state.currentSong.title || 'line-split').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-                link.download = `kpop-split-${safeTitle}.png`;
-                link.href = canvas.toDataURL('image/png');
-                link.click();
-                showToast('Imagem PNG salva e pronta para postar!');
-            } catch (err) {
-                showToast('Não foi possível exportar PNG. Tire print do card acima.', '!');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = originalHTML;
-                lucide.createIcons();
-            }
-        }
-
-        // =========================================================================
-        // 10. COPIAR TEXTO FORMATADO
-        // =========================================================================
-        function copyCompleteDistribution() {
+        function copyWhatsAppFormat() {
             if (!state.currentSong) return;
+            const youName = document.getElementById('player-you-name').value.trim() || 'Você';
+            const friendName = document.getElementById('player-friend-name').value.trim() || 'Amiga';
+            const a = getIdolAssignment();
 
-            const p1Name = document.getElementById('singer1-name').value.trim() || 'Você';
-            const p2Name = document.getElementById('singer2-name').value.trim() || 'Amiga';
-            const { roster, sections, stats } = computeDistribution(state.currentSong);
+            let text = `*${state.currentSong.title}* — ${state.selectedGroup.name}\n`;
+            text += `• *${youName}:* ${a.you.join(', ')}\n`;
+            text += `• *${friendName}:* ${a.friend.join(', ')}\n`;
+            if (a.odd) text += `• *Ímpar (Rotativa):* ${a.odd}\n`;
+            text += `\n`;
 
-            let out = `LINE DISTRIBUTION — ${state.selectedGroup.name.toUpperCase()} (${state.currentSong.title})\n`;
-            out += `${p1Name}: ${roster.p1Idols.join(', ')} (${stats.p1Count} linhas)\n`;
-            out += `${p2Name}: ${roster.p2Idols.join(', ')} (${stats.p2Count} linhas)\n`;
-            if (roster.isOdd && roster.wildcardIdol) {
-                const wStats = stats.idolStats[roster.wildcardIdol] || { p1: 0, p2: 0 };
-                out += `Idol Ímpar (${roster.wildcardIdol}): ${p1Name} ${wStats.p1}x / ${p2Name} ${wStats.p2}x\n`;
-            }
-            out += `\n`;
-
-            sections.forEach(sec => {
-                out += `[${sec.type.toUpperCase()}]\n`;
-                sec.lines.forEach(ln => {
-                    const who = ln.singer === 1 ? p1Name : (ln.singer === 2 ? p2Name : 'Juntas');
-                    out += `${who} (${ln.member}): ${ln.text}\n`;
+            let globalIdx = 0;
+            state.sections.forEach(sec => {
+                text += `*[${sec.type.toUpperCase()}]*\n`;
+                sec.lines.forEach(line => {
+                    const s = getSingerForLine(line.idol, globalIdx++);
+                    text += `${line.idol} (${s.who}): ${line.text}\n`;
                 });
-                out += `\n`;
+                text += `\n`;
             });
 
-            const textarea = document.createElement('textarea');
-            textarea.value = out;
-            document.body.appendChild(textarea);
-            textarea.select();
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
             try {
                 document.execCommand('copy');
-                showToast('Divisão copiada para a área de transferência.');
+                showToast('Copiado para colar no WhatsApp!');
             } catch (e) {
                 showToast('Erro ao copiar.', '!');
             }
-            document.body.removeChild(textarea);
+            document.body.removeChild(ta);
         }
 
-        function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+        // =========================================================================
+        // GERADOR DE CARD PNG (CANVAS)
+        // =========================================================================
+        function openPostCardModal() {
+            document.getElementById('post-card-modal').classList.remove('hidden');
+            document.getElementById('post-card-modal').classList.add('flex');
+            renderExportCanvas();
         }
+
+        function closePostCardModal() {
+            document.getElementById('post-card-modal').classList.add('hidden');
+            document.getElementById('post-card-modal').classList.remove('flex');
+        }
+
+        function setCardFormat(fmt) {
+            state.cardFormat = fmt;
+            document.getElementById('fmt-feed').className = fmt === 'feed'
+                ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-ink-950 text-white'
+                : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-paper-100 border border-paper-300 text-ink-800';
+            document.getElementById('fmt-story').className = fmt === 'story'
+                ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-ink-950 text-white'
+                : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-paper-100 border border-paper-300 text-ink-800';
+            renderExportCanvas();
+        }
+
+        function renderExportCanvas() {
+            const canvas = document.getElementById('export-canvas');
+            const ctx = canvas.getContext('2d');
+            const W = 1080;
+            const H = state.cardFormat === 'feed' ? 1350 : 1920;
+            canvas.width = W;
+            canvas.height = H;
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, W, H);
+
+            ctx.strokeStyle = '#E4E4E7';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(48, 48, W - 96, H - 96);
+
+            ctx.fillStyle = '#71717A';
+            ctx.font = '700 28px Inter, sans-serif';
+            ctx.fillText('K-POP LINE SPLIT', 96, 130);
+
+            ctx.fillStyle = '#09090B';
+            ctx.font = '800 68px Plus Jakarta Sans, Inter, sans-serif';
+            ctx.fillText(state.currentSong ? state.currentSong.title : 'Música', 96, 230);
+
+            ctx.fillStyle = '#52525B';
+            ctx.font = '600 34px Inter, sans-serif';
+            ctx.fillText(`${state.selectedGroup.name} • ${state.selectedGroup.members.length} integrantes`, 96, 290);
+
+            const youName = document.getElementById('player-you-name').value.trim() || 'Você';
+            const friendName = document.getElementById('player-friend-name').value.trim() || 'Amiga';
+            const a = getIdolAssignment();
+
+            let y = 390;
+            ctx.fillStyle = '#09090B';
+            ctx.font = '800 32px Inter, sans-serif';
+            ctx.fillText(`${youName}: ${a.you.join(', ')}`, 96, y);
+            y += 60;
+            ctx.fillStyle = '#3F3F46';
+            ctx.fillText(`${friendName}: ${a.friend.join(', ')}`, 96, y);
+            if (a.odd) {
+                y += 60;
+                ctx.fillStyle = '#71717A';
+                ctx.fillText(`Ímpar (Rotativa): ${a.odd}`, 96, y);
+            }
+
+            y += 90;
+            ctx.strokeStyle = '#E4E4E7';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(96, y);
+            ctx.lineTo(W - 96, y);
+            ctx.stroke();
+
+            y += 70;
+            let globalIdx = 0;
+            for (const sec of state.sections) {
+                if (y > H - 140) break;
+                ctx.fillStyle = '#09090B';
+                ctx.font = '800 28px Inter, sans-serif';
+                ctx.fillText(`[${sec.type.toUpperCase()}]`, 96, y);
+                y += 46;
+                for (const line of sec.lines) {
+                    if (y > H - 120) break;
+                    const s = getSingerForLine(line.idol, globalIdx++);
+                    ctx.fillStyle = '#18181B';
+                    ctx.font = '500 26px Inter, sans-serif';
+                    const text = `${line.idol} (${s.who}): ${line.text}`;
+                    ctx.fillText(text.slice(0, 58), 96, y);
+                    y += 42;
+                }
+                y += 28;
+            }
+        }
+
+        function downloadCardPNG() {
+            const canvas = document.getElementById('export-canvas');
+            const link = document.createElement('a');
+            const safeTitle = (state.currentSong ? state.currentSong.title : 'kpop').replace(/[^a-z0-9]/gi, '_').toLowerCase();
+            link.download = `line-split-${safeTitle}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('Imagem PNG baixada!');
+        }
+
+        // =========================================================================
+        // INICIALIZAÇÃO
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSavedLyricsFromStorage();
+            populateGroupSelect();
+            loadSong('s001');
+            lucide.createIcons();
+        });
     </script>
 </body>
 </html>

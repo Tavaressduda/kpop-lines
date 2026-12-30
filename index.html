@@ -35,248 +35,313 @@
                             100: '#fafafa',
                             200: '#f4f4f5',
                             300: '#e4e4e7',
+                        },
+                        kpop: {
+                            pink: '#ec4899',
+                            soft: '#fdf2f8',
+                            border: '#fbcfe8',
+                            violet: '#7c3aed',
+                            vsoft: '#f5f3ff',
                         }
                     }
                 }
             }
         }
     </script>
-    <style>
-        body {
-            background-color: #ffffff;
-            color: #09090b;
-            font-family: 'Inter', sans-serif;
-            min-height: 100vh;
-        }
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #fafafa;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #d4d4d8;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #18181b;
-        }
-    </style>
-</head>
-<body class="bg-white text-ink-950 antialiased selection:bg-ink-950 selection:text-white pb-16">
+<body class="bg-white text-ink-950 antialiased selection:bg-kpop-pink selection:text-white pb-16">
 
     <!-- Toast Notification Container (sem alert) -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Header Editorial Minimalista -->
+    <!-- Header Compacto -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-paper-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-ink-950 text-white flex items-center justify-center">
-                    <i data-lucide="music-2" class="w-5 h-5"></i>
-                </div>
-                <div>
-                    <h1 class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-ink-950">
-                        K-Pop Line Split
-                    </h1>
-                    <p class="text-[11px] text-ink-500 font-medium">
-                        Catálogo com 119 músicas • Divisão Par/Ímpar • Card Pronto para Postar
-                    </p>
-                </div>
-            </div>
-
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2">
-                <button type="button" onclick="openPostCardModal()" class="px-3.5 py-2 rounded-xl bg-ink-950 hover:bg-ink-800 text-white text-xs font-bold transition flex items-center gap-1.5">
-                    <i data-lucide="image" class="w-3.5 h-3.5"></i>
-                    <span>Gerar Card PNG</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-kpop-pink"></span>
+                <span class="font-display font-extrabold text-sm tracking-tight text-ink-950">K-POP LINE SPLIT</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="pickRandomSong()" class="px-3 py-1.5 rounded-full bg-kpop-soft hover:bg-kpop-border/50 border border-kpop-border text-kpop-pink text-xs font-bold transition flex items-center gap-1.5">
+                    <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Música Aleatória</span>
+                    <span class="sm:hidden">Aleatória</span>
                 </button>
-                <button type="button" onclick="copyWhatsAppFormat()" class="px-3.5 py-2 rounded-xl bg-paper-100 hover:bg-paper-200 border border-paper-300 text-ink-900 text-xs font-bold transition flex items-center gap-1.5">
-                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                    <span>Copiar WhatsApp</span>
+                <button type="button" onclick="openPostCardModal()" class="px-3.5 py-1.5 rounded-full bg-ink-950 hover:bg-ink-800 text-white text-xs font-bold transition flex items-center gap-1.5">
+                    <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                    <span>Card PNG</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 space-y-8">
 
-        <!-- BARRA DE IDENTIFICAÇÃO: VOCÊ VS AMIGA -->
-        <section class="bg-paper-100 border border-paper-300 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div class="flex flex-wrap items-center gap-3">
-                <div>
-                    <label class="block text-[10px] font-bold uppercase tracking-wider text-ink-500 mb-1">Você</label>
-                    <input id="player-you-name" type="text" value="Você" oninput="updateAllViews()"
-                        class="bg-white border border-paper-300 rounded-xl px-3 py-1.5 text-sm font-semibold text-ink-950 w-36 focus:outline-none focus:border-ink-950">
-                </div>
-                <span class="text-xs font-bold text-ink-400 pt-4">VS</span>
-                <div>
-                    <label class="block text-[10px] font-bold uppercase tracking-wider text-ink-500 mb-1">Sua Amiga</label>
-                    <input id="player-friend-name" type="text" value="Amiga" oninput="updateAllViews()"
-                        class="bg-white border border-paper-300 rounded-xl px-3 py-1.5 text-sm font-semibold text-ink-950 w-36 focus:outline-none focus:border-ink-950">
+        <!-- HERO COM LOGO GRANDE E BONITA ESTILO K-POP -->
+        <section class="text-center py-6 sm:py-8 px-4 rounded-3xl bg-gradient-to-b from-kpop-soft/70 via-white to-white border border-kpop-border/60">
+            <!-- Logo SVG K-Pop (Microfone + Estrela + CD) -->
+            <div class="flex justify-center mb-4">
+                <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-tr from-ink-950 via-kpop-violet to-kpop-pink p-[3px] shadow-xl">
+                    <div class="w-full h-full rounded-[21px] bg-white flex items-center justify-center">
+                        <svg class="w-14 h-14 sm:w-16 sm:h-16" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Sparkles K-Pop -->
+                            <path d="M50 10L51.8 14.2L56 16L51.8 17.8L50 22L48.2 17.8L44 16L48.2 14.2L50 10Z" fill="#ec4899"/>
+                            <path d="M14 42L15.2 44.8L18 46L15.2 47.2L14 50L12.8 47.2L10 46L12.8 44.8L14 42Z" fill="#7c3aed"/>
+                            <!-- Vinyl / CD Ring -->
+                            <circle cx="30" cy="34" r="19" stroke="#09090b" stroke-width="3"/>
+                            <circle cx="30" cy="34" r="13" stroke="#ec4899" stroke-width="1.5" stroke-dasharray="4 3"/>
+                            <!-- Center Heart/Star -->
+                            <path d="M30 24L32.8 29.8L39 30.6L34.5 35L35.6 41.2L30 38.2L24.4 41.2L25.5 35L21 30.6L27.2 29.8L30 24Z" fill="#09090b"/>
+                            <circle cx="30" cy="34" r="2.2" fill="#ffffff"/>
+                        </svg>
+                    </div>
                 </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2">
-                <div class="flex items-center gap-2">
-                    <label class="text-[10px] font-bold uppercase tracking-wider text-ink-500">Grupo:</label>
-                    <select id="group-select" onchange="onSelectGroupChange(this.value)"
-                        class="bg-white border border-paper-300 rounded-xl px-3 py-1.5 text-xs font-bold text-ink-950 focus:outline-none focus:border-ink-950">
-                    </select>
-                </div>
-                <button type="button" onclick="shiftIdols()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-paper-200 border border-paper-300 text-xs font-bold text-ink-900 transition flex items-center gap-1.5">
-                    <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
-                    <span>Inverter / Rodar Idols</span>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-kpop-border text-[10px] font-extrabold uppercase tracking-widest text-kpop-pink mb-3">
+                <span>★</span>
+                <span>Line Distribution</span>
+                <span>★</span>
+            </div>
+
+            <h1 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-ink-950">
+                K-Pop <span class="text-transparent bg-clip-text bg-gradient-to-r from-kpop-pink to-kpop-violet">Line Split</span>
+            </h1>
+            <p class="text-xs sm:text-sm text-ink-500 mt-2 max-w-md mx-auto">
+                Escolha o grupo, divida as integrantes com sua amiga e gere o card pronto para postar.
+            </p>
+
+            <!-- Botões Principais -->
+            <div class="flex flex-wrap items-center justify-center gap-3 mt-6">
+                <button type="button" onclick="pickRandomSong()" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-kpop-pink to-kpop-violet hover:opacity-95 text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center gap-2">
+                    <i data-lucide="shuffle" class="w-4 h-4"></i>
+                    <span>Sortear Música Aleatória</span>
+                </button>
+                <button type="button" onclick="copyWhatsAppFormat()" class="px-5 py-2.5 rounded-full bg-white hover:bg-paper-100 border border-paper-300 text-ink-950 text-xs sm:text-sm font-bold transition flex items-center gap-2">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    <span>Copiar WhatsApp</span>
                 </button>
             </div>
         </section>
 
-        <!-- PAINEL: QUEM FICOU COM QUAL IDOL? -->
-        <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div id="drop-zone-you"
-                ondragover="onIdolDragOver(event, 'you')"
-                ondragleave="onIdolDragLeave(event, 'you')"
-                ondrop="onIdolDrop(event, 'you')"
-                class="bg-white border-2 border-paper-300 rounded-2xl p-4 transition-colors">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-extrabold uppercase tracking-wider text-ink-950" id="card-you-title">Você</span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-ink-950 text-white" id="card-you-count">0 idols</span>
-                </div>
-                <div id="card-you-idols" class="flex flex-wrap gap-1.5 min-h-[38px]"></div>
-                <p class="text-[10px] text-ink-400 mt-2">Arraste ou clique na idol para mover</p>
+        <!-- NAVEGAÇÃO POR ESPAÇOS (LIMPA E ORGANIZADA) -->
+        <nav class="flex items-center justify-center">
+            <div class="inline-flex p-1.5 rounded-2xl bg-paper-100 border border-paper-300 gap-1">
+                <button type="button" id="step-btn-songs" onclick="switchWorkspaceTab('songs')"
+                    class="px-4 sm:px-6 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-white text-ink-950 shadow-sm transition flex items-center gap-2">
+                    <i data-lucide="disc-3" class="w-4 h-4 text-kpop-pink"></i>
+                    <span>1. Músicas</span>
+                </button>
+                <button type="button" id="step-btn-idols" onclick="switchWorkspaceTab('idols')"
+                    class="px-4 sm:px-6 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider text-ink-500 hover:text-ink-950 transition flex items-center gap-2">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    <span>2. Idols</span>
+                </button>
+                <button type="button" id="step-btn-lyrics" onclick="switchWorkspaceTab('lyrics')"
+                    class="px-4 sm:px-6 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider text-ink-500 hover:text-ink-950 transition flex items-center gap-2">
+                    <i data-lucide="mic-2" class="w-4 h-4"></i>
+                    <span>3. Letra & Divisão</span>
+                </button>
             </div>
+        </nav>
 
-            <div id="drop-zone-odd"
-                ondragover="onIdolDragOver(event, 'odd')"
-                ondragleave="onIdolDragLeave(event, 'odd')"
-                ondrop="onIdolDrop(event, 'odd')"
-                class="bg-paper-100 border-2 border-paper-300 rounded-2xl p-4 transition-colors">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-extrabold uppercase tracking-wider text-ink-700">Idol Ímpar (Rotativa)</span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-paper-300 text-ink-800" id="odd-status-badge">—</span>
-                </div>
-                <div id="card-odd-idol" class="text-xs text-ink-600 leading-relaxed min-h-[38px] flex flex-wrap items-center gap-1.5"></div>
-                <p class="text-[10px] text-ink-400 mt-2">Arraste aqui para deixar rotativa</p>
-            </div>
-
-            <div id="drop-zone-friend"
-                ondragover="onIdolDragOver(event, 'friend')"
-                ondragleave="onIdolDragLeave(event, 'friend')"
-                ondrop="onIdolDrop(event, 'friend')"
-                class="bg-white border-2 border-paper-300 rounded-2xl p-4 transition-colors">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-extrabold uppercase tracking-wider text-ink-950" id="card-friend-title">Amiga</span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-paper-200 border border-paper-300 text-ink-900" id="card-friend-count">0 idols</span>
-                </div>
-                <div id="card-friend-idols" class="flex flex-wrap gap-1.5 min-h-[38px]"></div>
-                <p class="text-[10px] text-ink-400 mt-2">Arraste ou clique na idol para mover</p>
-            </div>
-        </section>
-
-        <!-- GRID PRINCIPAL: CATÁLOGO / COLAR (5 COLS) + EDITOR DE SEÇÕES (7 COLS) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-            <!-- COLUNA ESQUERDA: CATÁLOGO & COLAR LETRA -->
-            <section class="lg:col-span-5 bg-white border border-paper-300 rounded-2xl overflow-hidden">
-                <!-- Abas -->
-                <div class="flex border-b border-paper-300 bg-paper-100">
-                    <button type="button" id="tab-btn-catalog" onclick="switchLeftTab('catalog')"
-                        class="flex-1 py-3 text-xs font-bold uppercase tracking-wider bg-white text-ink-950 border-b-2 border-ink-950 transition">
-                        Catálogo (119)
-                    </button>
-                    <button type="button" id="tab-btn-paste" onclick="switchLeftTab('paste')"
-                        class="flex-1 py-3 text-xs font-bold uppercase tracking-wider text-ink-500 hover:text-ink-950 transition">
-                        Colar Letra
-                    </button>
-                </div>
-
-                <!-- ABA 1: CATÁLOGO -->
-                <div id="left-tab-catalog" class="p-4">
-                    <!-- Busca Instantânea + Botões Buscar e Colar -->
-                    <div class="flex items-center gap-1.5 mb-2.5">
-                        <div class="relative flex-1">
-                            <i data-lucide="search" class="w-3.5 h-3.5 text-ink-400 absolute left-3 top-2.5"></i>
-                            <input id="global-search" type="text" placeholder="Buscar música ou grupo (ex: DRIP, TWICE, Gee)..."
-                                class="w-full bg-paper-100 border border-paper-300 rounded-xl pl-8 pr-3 py-2 text-xs text-ink-950 placeholder-ink-400 focus:outline-none focus:border-ink-950 transition"
-                                oninput="applyCatalogFilters()">
-                        </div>
-                        <button type="button" onclick="openCurrentSearchInGoogle()" title="Pesquisar letra no Google"
-                            class="shrink-0 px-3 py-2 rounded-xl bg-ink-950 hover:bg-ink-800 text-white text-[11px] font-bold transition flex items-center gap-1.5">
-                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                            <span>Buscar</span>
-                        </button>
-                        <button type="button" onclick="switchLeftTab('paste')" title="Colar letra"
-                            class="shrink-0 px-3 py-2 rounded-xl bg-white hover:bg-paper-200 border border-paper-300 text-ink-950 text-[11px] font-bold transition flex items-center gap-1.5">
-                            <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
-                            <span>Colar</span>
-                        </button>
-                    </div>
-
-                    <!-- Filtros: Todos / Par / Ímpar / Solista -->
-                    <div class="flex flex-wrap gap-1.5 mb-3">
-                        <button type="button" onclick="setParityFilter('all')" id="filter-all" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-ink-950 text-white border border-ink-950">Todos</button>
-                        <button type="button" onclick="setParityFilter('even')" id="filter-even" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-ink-700 border border-paper-300 hover:bg-paper-200">Par</button>
-                        <button type="button" onclick="setParityFilter('odd')" id="filter-odd" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-ink-700 border border-paper-300 hover:bg-paper-200">Ímpar</button>
-                        <button type="button" onclick="setParityFilter('solo')" id="filter-solo" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-ink-700 border border-paper-300 hover:bg-paper-200">Solista</button>
-                    </div>
-
-                    <!-- Lista das 119 músicas -->
-                    <div id="catalog-list" class="space-y-1.5 max-h-[520px] overflow-y-auto pr-1"></div>
-                </div>
-
-                <!-- ABA 2: COLAR LETRA -->
-                <div id="left-tab-paste" class="p-4 hidden space-y-3">
+        <!-- ESPAÇO 1: CATÁLOGO DE MÚSICAS -->
+        <div id="workspace-songs" class="space-y-4">
+            <section class="bg-white border border-paper-300 rounded-3xl p-5 sm:p-6 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                     <div>
-                        <label class="block text-[10px] font-bold uppercase tracking-wider text-ink-500 mb-1">Nome da música</label>
-                        <input id="custom-song-title-input" type="text" placeholder="Ex: DRIP"
-                            class="w-full bg-paper-100 border border-paper-300 rounded-xl px-3 py-2 text-xs font-semibold text-ink-950 focus:outline-none focus:border-ink-950">
+                        <h2 class="font-display font-extrabold text-lg text-ink-950">Escolha a música</h2>
+                        <p class="text-xs text-ink-500">119 músicas de K-Pop prontas para dividir</p>
                     </div>
-
-                    <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <label class="text-[10px] font-bold uppercase tracking-wider text-ink-500">Cole a letra aqui</label>
-                            <button type="button" onclick="openCurrentSearchInGoogle()" class="text-[11px] font-bold underline text-ink-900">Buscar no Google</button>
-                        </div>
-                        <textarea id="raw-lyrics-textarea" rows="12" placeholder="Cole a letra da música (com ou sem [Intro], [Verse], [Pre-Chorus], [Chorus], [Bridge])...&#10;&#10;Ao salvar, ela fica gravada automaticamente neste navegador vinculada à música selecionada."
-                            class="w-full bg-paper-100 border border-paper-300 rounded-xl p-3 text-xs text-ink-950 leading-relaxed focus:outline-none focus:border-ink-950 resize-y"></textarea>
-                    </div>
-
-                    <button type="button" onclick="parsePastedLyricsAndSave()" class="w-full py-2.5 rounded-xl bg-ink-950 hover:bg-ink-800 text-white text-xs font-bold transition flex items-center justify-center gap-2">
-                        <i data-lucide="sparkles" class="w-4 h-4"></i>
-                        <span>Detectar Seções, Dividir & Salvar</span>
+                    <button type="button" onclick="switchWorkspaceTab('idols')" class="text-xs font-bold text-kpop-pink hover:underline flex items-center gap-1">
+                        <span>Ir para Idols</span>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                     </button>
-                    <p class="text-[11px] text-ink-500 text-center">
-                        A letra fica salva no <strong>localStorage</strong> do seu navegador para essa música.
-                    </p>
+                </div>
+
+                <!-- Busca Instantânea + Botões Buscar e Colar -->
+                <div class="flex items-center gap-2 mb-3">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-ink-400 absolute left-3.5 top-2.5"></i>
+                        <input id="global-search" type="text" placeholder="Buscar música ou grupo (ex: DRIP, TWICE, Gee)..."
+                            class="w-full bg-paper-100 border border-paper-300 rounded-2xl pl-10 pr-3 py-2.5 text-xs text-ink-950 placeholder-ink-400 focus:outline-none focus:border-kpop-pink transition"
+                            oninput="applyCatalogFilters()">
+                    </div>
+                    <button type="button" onclick="openCurrentSearchInGoogle()" title="Pesquisar letra no Google"
+                        class="shrink-0 px-3.5 py-2.5 rounded-2xl bg-ink-950 hover:bg-ink-800 text-white text-xs font-bold transition flex items-center gap-1.5">
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Buscar</span>
+                    </button>
+                    <button type="button" onclick="switchWorkspaceTab('lyrics'); switchLeftTab('paste');" title="Colar letra"
+                        class="shrink-0 px-3.5 py-2.5 rounded-2xl bg-kpop-soft hover:bg-kpop-border/50 border border-kpop-border text-kpop-pink text-xs font-bold transition flex items-center gap-1.5">
+                        <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Colar</span>
+                    </button>
+                </div>
+
+                <!-- Filtros: Todos / Par / Ímpar / Solista -->
+                <div class="flex flex-wrap gap-1.5 mb-4">
+                    <button type="button" onclick="setParityFilter('all')" id="filter-all" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-ink-950 text-white border border-ink-950">Todos</button>
+                    <button type="button" onclick="setParityFilter('even')" id="filter-even" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-white text-ink-700 border border-paper-300 hover:bg-paper-100">Par</button>
+                    <button type="button" onclick="setParityFilter('odd')" id="filter-odd" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-white text-ink-700 border border-paper-300 hover:bg-paper-100">Ímpar</button>
+                    <button type="button" onclick="setParityFilter('solo')" id="filter-solo" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-white text-ink-700 border border-paper-300 hover:bg-paper-100">Solista</button>
+                </div>
+
+                <!-- Lista das 119 músicas -->
+                <div id="catalog-list" class="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-[480px] overflow-y-auto pr-1"></div>
+            </section>
+        </div>
+
+        <!-- ESPAÇO 2: CONFIGURAÇÃO DE IDOLS & NOMES -->
+        <div id="workspace-idols" class="hidden space-y-5">
+            <!-- BARRA DE IDENTIFICAÇÃO: VOCÊ VS AMIGA -->
+            <section class="bg-paper-100 border border-paper-300 rounded-3xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-3">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-ink-500 mb-1">Você</label>
+                        <input id="player-you-name" type="text" value="Você" oninput="updateAllViews()"
+                            class="bg-white border border-paper-300 rounded-xl px-3 py-2 text-sm font-semibold text-ink-950 w-36 focus:outline-none focus:border-kpop-pink">
+                    </div>
+                    <span class="text-xs font-extrabold text-kpop-pink pt-4">VS</span>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-ink-500 mb-1">Sua Amiga</label>
+                        <input id="player-friend-name" type="text" value="Amiga" oninput="updateAllViews()"
+                            class="bg-white border border-paper-300 rounded-xl px-3 py-2 text-sm font-semibold text-ink-950 w-36 focus:outline-none focus:border-kpop-pink">
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center gap-2">
+                        <label class="text-[10px] font-bold uppercase tracking-wider text-ink-500">Grupo:</label>
+                        <select id="group-select" onchange="onSelectGroupChange(this.value)"
+                            class="bg-white border border-paper-300 rounded-xl px-3 py-2 text-xs font-bold text-ink-950 focus:outline-none focus:border-kpop-pink">
+                        </select>
+                    </div>
+                    <button type="button" onclick="shiftIdols()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-paper-200 border border-paper-300 text-xs font-bold text-ink-900 transition flex items-center gap-1.5">
+                        <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
+                        <span>Inverter / Rodar Idols</span>
+                    </button>
                 </div>
             </section>
 
-            <!-- COLUNA DIREITA: EDITOR ESTRUTURAL & LINHAS DIVIDIDAS -->
-            <section class="lg:col-span-7 bg-white border border-paper-300 rounded-2xl p-4 sm:p-5 space-y-4">
-                <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-paper-300">
+            <!-- PAINEL: QUEM FICOU COM QUAL IDOL? -->
+            <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div id="drop-zone-you"
+                    ondragover="onIdolDragOver(event, 'you')"
+                    ondragleave="onIdolDragLeave(event, 'you')"
+                    ondrop="onIdolDrop(event, 'you')"
+                    class="bg-white border-2 border-paper-300 rounded-3xl p-5 transition-colors">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-ink-950" id="card-you-title">Você</span>
+                        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-ink-950 text-white" id="card-you-count">0 idols</span>
+                    </div>
+                    <div id="card-you-idols" class="flex flex-wrap gap-1.5 min-h-[44px]"></div>
+                    <p class="text-[10px] text-ink-400 mt-3">Arraste ou clique na idol para mover</p>
+                </div>
+
+                <div id="drop-zone-odd"
+                    ondragover="onIdolDragOver(event, 'odd')"
+                    ondragleave="onIdolDragLeave(event, 'odd')"
+                    ondrop="onIdolDrop(event, 'odd')"
+                    class="bg-kpop-soft/60 border-2 border-kpop-border rounded-3xl p-5 transition-colors">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-kpop-pink">Idol Ímpar (Rotativa)</span>
+                        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white border border-kpop-border text-kpop-pink" id="odd-status-badge">—</span>
+                    </div>
+                    <div id="card-odd-idol" class="text-xs text-ink-600 leading-relaxed min-h-[44px] flex flex-wrap items-center gap-1.5"></div>
+                    <p class="text-[10px] text-ink-400 mt-3">Arraste aqui para deixar rotativa</p>
+                </div>
+
+                <div id="drop-zone-friend"
+                    ondragover="onIdolDragOver(event, 'friend')"
+                    ondragleave="onIdolDragLeave(event, 'friend')"
+                    ondrop="onIdolDrop(event, 'friend')"
+                    class="bg-white border-2 border-paper-300 rounded-3xl p-5 transition-colors">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-ink-950" id="card-friend-title">Amiga</span>
+                        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-paper-200 border border-paper-300 text-ink-900" id="card-friend-count">0 idols</span>
+                    </div>
+                    <div id="card-friend-idols" class="flex flex-wrap gap-1.5 min-h-[44px]"></div>
+                    <p class="text-[10px] text-ink-400 mt-3">Arraste ou clique na idol para mover</p>
+                </div>
+            </section>
+
+            <div class="flex justify-end">
+                <button type="button" onclick="switchWorkspaceTab('lyrics')" class="px-5 py-2.5 rounded-full bg-ink-950 hover:bg-ink-800 text-white text-xs font-bold flex items-center gap-2">
+                    <span>Ver Letra & Divisão</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ESPAÇO 3: LETRA & DIVISÃO -->
+        <div id="workspace-lyrics" class="hidden space-y-5">
+            <!-- Sub-abas: Ver Divisão / Colar Letra -->
+            <div class="flex items-center justify-between flex-wrap gap-2">
+                <div class="inline-flex p-1 rounded-xl bg-paper-100 border border-paper-300">
+                    <button type="button" id="tab-btn-catalog" onclick="switchLeftTab('catalog')"
+                        class="px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-ink-950 shadow-sm transition">
+                        Ver Divisão
+                    </button>
+                    <button type="button" id="tab-btn-paste" onclick="switchLeftTab('paste')"
+                        class="px-4 py-1.5 rounded-lg text-xs font-bold text-ink-500 hover:text-ink-950 transition">
+                        Colar / Editar Letra
+                    </button>
+                </div>
+                <button type="button" onclick="pickRandomSong()" class="text-xs font-bold text-kpop-pink hover:underline flex items-center gap-1">
+                    <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+                    <span>Trocar por música aleatória</span>
+                </button>
+            </div>
+
+            <!-- PAINEL COLAR LETRA -->
+            <section id="left-tab-paste" class="hidden bg-white border border-paper-300 rounded-3xl p-5 space-y-3 shadow-sm">
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-wider text-ink-500 mb-1">Nome da música</label>
+                    <input id="custom-song-title-input" type="text" placeholder="Ex: DRIP"
+                        class="w-full bg-paper-100 border border-paper-300 rounded-xl px-3 py-2 text-xs font-semibold text-ink-950 focus:outline-none focus:border-kpop-pink">
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-[10px] font-bold uppercase tracking-wider text-ink-500">Cole a letra aqui</label>
+                        <button type="button" onclick="openCurrentSearchInGoogle()" class="text-[11px] font-bold underline text-kpop-pink">Buscar no Google</button>
+                    </div>
+                    <textarea id="raw-lyrics-textarea" rows="10" placeholder="Cole a letra da música (com ou sem [Intro], [Verse], [Pre-Chorus], [Chorus], [Bridge])...&#10;&#10;Ao salvar, ela fica gravada automaticamente neste navegador vinculada à música selecionada."
+                        class="w-full bg-paper-100 border border-paper-300 rounded-xl p-3 text-xs text-ink-950 leading-relaxed focus:outline-none focus:border-kpop-pink resize-y"></textarea>
+                </div>
+
+                <button type="button" onclick="parsePastedLyricsAndSave()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-kpop-pink to-kpop-violet hover:opacity-95 text-white text-xs font-bold transition flex items-center justify-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>Detectar Seções, Dividir & Salvar</span>
+                </button>
+            </section>
+
+            <!-- EDITOR ESTRUTURAL & LINHAS DIVIDIDAS -->
+            <section id="left-tab-catalog" class="bg-white border border-paper-300 rounded-3xl p-5 sm:p-6 space-y-4 shadow-sm">
+                <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-paper-300">
                     <div>
                         <div class="flex items-center gap-2">
-                            <h2 id="current-song-title" class="font-display font-extrabold text-xl text-ink-950">—</h2>
-                            <span id="saved-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-ink-950 text-white">Salva</span>
+                            <h2 id="current-song-title" class="font-display font-extrabold text-2xl text-ink-950">—</h2>
+                            <span id="saved-badge" class="hidden text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-kpop-pink text-white">Salva</span>
                         </div>
                         <p id="current-song-meta" class="text-xs text-ink-500 mt-0.5">Selecione uma música no catálogo</p>
                     </div>
 
                     <div class="flex flex-wrap gap-1.5">
-                        <button type="button" onclick="duplicateSectionByType('Pre-Chorus')" class="px-2.5 py-1.5 rounded-xl bg-paper-100 hover:bg-paper-200 border border-paper-300 text-[11px] font-bold text-ink-900">
-                            + Repetir Pré-Refrão
+                        <button type="button" onclick="duplicateSectionByType('Pre-Chorus')" class="px-3 py-1.5 rounded-xl bg-paper-100 hover:bg-paper-200 border border-paper-300 text-[11px] font-bold text-ink-900">
+                            + Pré-Refrão
                         </button>
-                        <button type="button" onclick="duplicateSectionByType('Chorus')" class="px-2.5 py-1.5 rounded-xl bg-paper-100 hover:bg-paper-200 border border-paper-300 text-[11px] font-bold text-ink-900">
-                            + Repetir Refrão
+                        <button type="button" onclick="duplicateSectionByType('Chorus')" class="px-3 py-1.5 rounded-xl bg-paper-100 hover:bg-paper-200 border border-paper-300 text-[11px] font-bold text-ink-900">
+                            + Refrão
                         </button>
-                        <button type="button" onclick="openCurrentSearchInGoogle()" class="px-2.5 py-1.5 rounded-xl bg-ink-950 hover:bg-ink-800 text-white text-[11px] font-bold">
+                        <button type="button" onclick="openCurrentSearchInGoogle()" class="px-3 py-1.5 rounded-xl bg-ink-950 hover:bg-ink-800 text-white text-[11px] font-bold">
                             Buscar Letra
                         </button>
                     </div>
                 </div>
 
                 <!-- Lista de Seções da Música -->
-                <div id="sections-container" class="space-y-4 max-h-[640px] overflow-y-auto pr-1"></div>
+                <div id="sections-container" class="space-y-4 max-h-[600px] overflow-y-auto pr-1"></div>
             </section>
         </div>
     </main>
@@ -313,17 +378,20 @@
 
     <script>
         // =========================================================================
-        // BANCO DE DADOS: GRUPOS & SOLISTAS + TODAS AS 119 MÚSICAS
+        // DADOS, ESTADO GLOBAL E ARMAZENAMENTO LOCAL (localStorage)
         // =========================================================================
+        const STORAGE_KEY = 'kpop_line_split_saved_lyrics_v1';
+        const SECTION_TYPES = ['Intro', 'Verse', 'Pre-Chorus', 'Chorus', 'Refrain', 'Post-Chorus', 'Bridge', 'Outro'];
+
         const KPOP_GROUPS = [
-            { id: 'yena', name: 'YENA', members: ['Yena'] },
-            { id: 'lesserafim', name: 'LE SSERAFIM', members: ['Chaewon', 'Sakura', 'Yunjin', 'Kazuha', 'Eunchae'] },
+            { id: 'yena', name: 'YENA', members: ['YENA'] },
+            { id: 'lesserafim', name: 'LE SSERAFIM', members: ['Sakura', 'Chaewon', 'Yunjin', 'Kazuha', 'Eunchae'] },
             { id: 'babymonster', name: 'BABYMONSTER', members: ['Ruka', 'Pharita', 'Asa', 'Ahyeon', 'Rami', 'Rora', 'Chiquita'] },
             { id: 'meovv', name: 'MEOVV', members: ['Sooin', 'Gawon', 'Anna', 'Narin', 'Ella'] },
-            { id: 'jisoo', name: 'JISOO', members: ['Jisoo'] },
+            { id: 'jisoo', name: 'JISOO', members: ['JISOO'] },
             { id: 'twice', name: 'TWICE', members: ['Nayeon', 'Jeongyeon', 'Momo', 'Sana', 'Jihyo', 'Mina', 'Dahyun', 'Chaeyoung', 'Tzuyu'] },
             { id: 'hearts2hearts', name: 'Hearts2Hearts', members: ['Jiwoo', 'Carmen', 'Yuha', 'Stella', 'Juun', 'A-na', 'Ian', 'Ye-on'] },
-            { id: 'idle', name: 'i-dle', members: ['Miyeon', 'Minnie', 'Soyeon', 'Yuqi', 'Shuhua'] },
+            { id: 'idle', name: '(G)I-DLE', members: ['Miyeon', 'Minnie', 'Soyeon', 'Yuqi', 'Shuhua'] },
             { id: 'illit', name: 'ILLIT', members: ['Yunah', 'Minju', 'Moka', 'Wonhee', 'Iroha'] },
             { id: 'ioi', name: 'I.O.I', members: ['Nayoung', 'Chungha', 'Sejeong', 'Chaeyeon', 'Kyulkyung', 'Sohye', 'Yeonjung', 'Yoojung', 'Mina', 'Doyeon', 'Somi'] },
             { id: 'kissoflife', name: 'KISS OF LIFE', members: ['Julie', 'Natty', 'Belle', 'Haneul'] },
@@ -334,206 +402,226 @@
             { id: 'redvelvet', name: 'Red Velvet', members: ['Irene', 'Seulgi', 'Wendy', 'Joy', 'Yeri'] },
             { id: 'gfriend', name: 'GFRIEND', members: ['Sowon', 'Yerin', 'Eunha', 'Yuju', 'SinB', 'Umji'] },
             { id: 'stayc', name: 'STAYC', members: ['Sumin', 'Sieun', 'Isa', 'Seeun', 'Yoon', 'J'] },
-            { id: 'ive', name: 'IVE', members: ['Yujin', 'Gaeul', 'Rei', 'Wonyoung', 'Liz', 'Leeseo'] },
+            { id: 'ive', name: 'IVE', members: ['Gaeul', 'Yujin', 'Rei', 'Wonyoung', 'Liz', 'Leeseo'] },
             { id: 'izone', name: 'IZ*ONE', members: ['Eunbi', 'Sakura', 'Hyewon', 'Yena', 'Chaeyeon', 'Chaewon', 'Minju', 'Nako', 'Hitomi', 'Yuri', 'Yujin', 'Wonyoung'] },
             { id: 'aespa', name: 'aespa', members: ['Karina', 'Giselle', 'Winter', 'Ningning'] },
             { id: 'itzy', name: 'ITZY', members: ['Yeji', 'Lia', 'Ryujin', 'Chaeryeong', 'Yuna'] },
             { id: 'uspeer', name: 'USPEER', members: ['Yeowon', 'Soee', 'Sian', 'Seoyu', 'Daon', 'Chaena', 'Roa'] },
             { id: 'missa', name: 'miss A', members: ['Fei', 'Jia', 'Min', 'Suzy'] },
             { id: 'fx', name: 'f(x)', members: ['Victoria', 'Amber', 'Luna', 'Krystal'] },
-            { id: 'fiftyfifty', name: 'FIFTY FIFTY', members: ['Keena', 'Chanelle Moon', 'Yewon', 'Hana', 'Athena'] },
+            { id: 'fiftyfifty', name: 'FIFTY FIFTY', members: ['Keena', 'Chanelle', 'Yewon', 'Hana', 'Athena'] },
             { id: 'snsd', name: "Girls' Generation", members: ['Taeyeon', 'Sunny', 'Tiffany', 'Hyoyeon', 'Yuri', 'Sooyoung', 'Yoona', 'Seohyun'] },
             { id: 'xg', name: 'XG', members: ['Jurin', 'Chisa', 'Hinata', 'Harvey', 'Juria', 'Maya', 'Cocona'] },
             { id: 'tara', name: 'T-ARA', members: ['Qri', 'Eunjung', 'Hyomin', 'Jiyeon'] },
-            { id: 'soyeon', name: 'SOYEON', members: ['Soyeon'] },
+            { id: 'soyeon', name: 'SOYEON', members: ['SOYEON'] },
             { id: 'got7', name: 'GOT7', members: ['Jay B', 'Mark', 'Jackson', 'Jinyoung', 'Youngjae', 'BamBam', 'Yugyeom'] },
-            { id: 'jihyo', name: 'JIHYO', members: ['Jihyo'] },
-            { id: 'bestie', name: 'BESTie', members: ['Hyeyeon', 'Uji', 'Dahye', 'Haeryung'] },
+            { id: 'jihyo', name: 'JIHYO', members: ['JIHYO'] },
+            { id: 'bestie', name: 'BESTie', members: ['Hyeyeon', 'UJi', 'Dahye', 'Haeryung'] },
             { id: 'sistar19', name: 'SISTAR19', members: ['Hyolyn', 'Bora'] },
             { id: 'kara', name: 'KARA', members: ['Gyuri', 'Seungyeon', 'Nicole', 'Jiyoung', 'Youngji'] },
             { id: 'wondergirls', name: 'Wonder Girls', members: ['Yubin', 'Yeeun', 'Sunmi', 'Hyerim'] },
             { id: 'sistar', name: 'SISTAR', members: ['Hyolyn', 'Bora', 'Soyou', 'Dasom'] },
-            { id: 'chaeyoung', name: 'CHAEYOUNG', members: ['Chaeyoung'] },
-            { id: 'chaeryeong', name: 'CHAERYEONG', members: ['Chaeryeong'] },
-            { id: 'tuide', name: 'TUIDE', members: ['TUIDE'] },
+            { id: 'chaeyoung', name: 'CHAEYOUNG', members: ['CHAEYOUNG'] },
+            { id: 'chaeryeong', name: 'CHAERYEONG', members: ['CHAERYEONG'] },
+            { id: 'tuide', name: 'TUIDE', members: ['Mina', 'Sora', 'Yuna', 'Hana'] },
             { id: 'tts', name: "Girls' Generation-TTS", members: ['Taeyeon', 'Tiffany', 'Seohyun'] },
             { id: 'exid', name: 'EXID', members: ['Solji', 'LE', 'Hani', 'Hyelin', 'Jeonghwa'] }
         ];
 
         const KPOP_SONGS = [
-            { id: 's000', title: 'Catch Catch', groupId: 'yena' },
-            { id: 's001', title: 'FEARLESS', groupId: 'lesserafim' },
-            { id: 's002', title: 'UNFORGIVEN (feat. Nile Rodgers)', groupId: 'lesserafim' },
-            { id: 's003', title: 'LIKE THAT', groupId: 'babymonster' },
-            { id: 's004', title: 'HANDS UP', groupId: 'meovv' },
-            { id: 's005', title: 'earthquake', groupId: 'jisoo' },
-            { id: 's006', title: 'Strategy (feat. Megan Thee Stallion)', groupId: 'twice' },
-            { id: 's007', title: 'DRIP', groupId: 'babymonster' },
-            { id: 's008', title: 'HOT SAUCE', groupId: 'babymonster' },
-            { id: 's009', title: 'FOCUS', groupId: 'hearts2hearts' },
-            { id: 's010', title: 'Mono (feat. skaiwater)', groupId: 'idle' },
-            { id: 's011', title: 'oops!', groupId: 'illit' },
-            { id: 's012', title: 'Very Very Very', groupId: 'ioi' },
-            { id: 's013', title: 'Midas Touch', groupId: 'kissoflife' },
-            { id: 's014', title: 'BAAM', groupId: 'momoland' },
-            { id: 's015', title: 'BBoom BBoom', groupId: 'momoland' },
-            { id: 's016', title: 'Attention', groupId: 'newjeans' },
-            { id: 's017', title: 'Love Me Like This', groupId: 'nmixx' },
-            { id: 's018', title: 'KNOW ABOUT ME', groupId: 'nmixx' },
-            { id: 's019', title: 'WHISTLE', groupId: 'blackpink' },
-            { id: 's020', title: 'Bad Boy', groupId: 'redvelvet' },
-            { id: 's021', title: 'MAGO', groupId: 'gfriend' },
-            { id: 's022', title: 'ASAP', groupId: 'stayc' },
-            { id: 's023', title: 'LOVE DIVE', groupId: 'ive' },
-            { id: 's024', title: 'I AM', groupId: 'ive' },
-            { id: 's025', title: 'Panorama', groupId: 'izone' },
-            { id: 's026', title: 'RUDE!', groupId: 'hearts2hearts' },
-            { id: 's027', title: 'Whiplash', groupId: 'aespa' },
-            { id: 's028', title: 'How Sweet', groupId: 'newjeans' },
-            { id: 's029', title: 'BATTER UP', groupId: 'babymonster' },
-            { id: 's030', title: 'WANNABE', groupId: 'itzy' },
-            { id: 's031', title: 'ANTIFRAGILE', groupId: 'lesserafim' },
-            { id: 's032', title: "As If It's Your Last", groupId: 'blackpink' },
-            { id: 's033', title: 'MOONLIGHT SUNRISE', groupId: 'twice' },
-            { id: 's034', title: 'SCIENTIST', groupId: 'twice' },
-            { id: 's035', title: 'Red Flavor', groupId: 'redvelvet' },
-            { id: 's036', title: '러시안 룰렛 Russian Roulette', groupId: 'redvelvet' },
-            { id: 's037', title: 'CRAZY', groupId: 'lesserafim' },
-            { id: 's038', title: 'WICKED GAME', groupId: 'uspeer' },
-            { id: 's039', title: 'Bad Girl Good Girl', groupId: 'missa' },
-            { id: 's040', title: 'Ditto', groupId: 'newjeans' },
-            { id: 's041', title: '4 Walls', groupId: 'fx' },
-            { id: 's042', title: 'Alcohol-Free', groupId: 'twice' },
-            { id: 's043', title: 'Cherish (My Love)', groupId: 'illit' },
-            { id: 's044', title: 'Cheshire', groupId: 'itzy' },
-            { id: 's045', title: 'Cosmic', groupId: 'redvelvet' },
-            { id: 's046', title: 'Cupid', groupId: 'fiftyfifty' },
-            { id: 's047', title: 'DDI RO RI', groupId: 'meovv' },
-            { id: 's048', title: 'BANG BANG', groupId: 'ive' },
-            { id: 's049', title: 'Armageddon', groupId: 'aespa' },
-            { id: 's050', title: 'Drama', groupId: 'aespa' },
-            { id: 's051', title: 'ETA', groupId: 'newjeans' },
-            { id: 's052', title: 'Eve, Psyche & The Bluebeard’s wife', groupId: 'lesserafim' },
-            { id: 's053', title: 'FANCY', groupId: 'twice' },
-            { id: 's054', title: 'Feel Special', groupId: 'twice' },
-            { id: 's055', title: 'FLOWER', groupId: 'jisoo' },
-            { id: 's056', title: 'Gee', groupId: 'snsd' },
-            { id: 's057', title: 'Genie', groupId: 'snsd' },
-            { id: 's058', title: 'Good-bye Baby', groupId: 'missa' },
-            { id: 's059', title: 'Hot Summer', groupId: 'fx' },
-            { id: 's060', title: 'Hush', groupId: 'missa' },
-            { id: 's061', title: 'HYPNOTIZE', groupId: 'xg' },
-            { id: 's062', title: 'OMG', groupId: 'newjeans' },
-            { id: 's063', title: 'Hoot', groupId: 'snsd' },
-            { id: 's064', title: "I Don't Need a Man", groupId: 'missa' },
-            { id: 's065', title: '너 때문에 미쳐', groupId: 'tara' },
-            { id: 's066', title: 'ROLY-POLY', groupId: 'tara' },
-            { id: 's067', title: 'Run Devil Run', groupId: 'snsd' },
-            { id: 's068', title: "I'm gonna TOESA (feat. Kian84)", groupId: 'soyeon' },
-            { id: 's069', title: 'DDU-DU DDU-DU', groupId: 'blackpink' },
-            { id: 's070', title: 'DIFFERENT', groupId: 'lesserafim' },
-            { id: 's071', title: 'Hare Hare', groupId: 'twice' },
-            { id: 's072', title: 'Heart Shaker', groupId: 'twice' },
-            { id: 's073', title: 'Just Right', groupId: 'got7' },
-            { id: 's074', title: "Killin' Me Good", groupId: 'jihyo' },
-            { id: 's075', title: 'Knock Knock', groupId: 'twice' },
-            { id: 's076', title: 'LEMONADE', groupId: 'aespa' },
-            { id: 's077', title: 'Likey', groupId: 'twice' },
-            { id: 's078', title: 'Lion Heart', groupId: 'snsd' },
-            { id: 's079', title: 'LOCO', groupId: 'itzy' },
-            { id: 's080', title: 'Love Options', groupId: 'bestie' },
-            { id: 's081', title: 'Ma Boy', groupId: 'sistar19' },
-            { id: 's082', title: 'Mr.Mr.', groupId: 'snsd' },
-            { id: 's083', title: 'MR.TAXI', groupId: 'snsd' },
-            { id: 's084', title: 'Mr.', groupId: 'kara' },
-            { id: 's085', title: 'Nobody', groupId: 'wondergirls' },
-            { id: 's086', title: 'Not Shy', groupId: 'itzy' },
-            { id: 's087', title: 'Oh!', groupId: 'snsd' },
-            { id: 's088', title: 'Peek-A-Boo', groupId: 'redvelvet' },
-            { id: 's089', title: 'Pink Venom', groupId: 'blackpink' },
-            { id: 's090', title: 'Pretty Girl', groupId: 'kara' },
-            { id: 's091', title: 'Psycho', groupId: 'redvelvet' },
-            { id: 's092', title: 'PSYCHO', groupId: 'babymonster' },
-            { id: 's093', title: 'Tick-Tack', groupId: 'illit' },
-            { id: 's094', title: '행복 (Happiness)', groupId: 'redvelvet' },
-            { id: 's095', title: 'Rough', groupId: 'gfriend' },
-            { id: 's096', title: 'Smart', groupId: 'lesserafim' },
-            { id: 's097', title: 'PLAYING WITH FIRE', groupId: 'blackpink' },
-            { id: 's098', title: 'Alone', groupId: 'sistar' },
-            { id: 's099', title: 'SHAKE IT', groupId: 'sistar' },
-            { id: 's100', title: 'Touch my body', groupId: 'sistar' },
-            { id: 's101', title: 'So Cool', groupId: 'sistar' },
-            { id: 's102', title: 'SHOOT (Firecracker)', groupId: 'chaeyoung' },
-            { id: 's103', title: 'SIGNAL', groupId: 'twice' },
-            { id: 's104', title: 'RUN2U', groupId: 'stayc' },
-            { id: 's105', title: 'The Boys', groupId: 'snsd' },
-            { id: 's106', title: 'SNEAKERS', groupId: 'itzy' },
-            { id: 's107', title: 'Lovesick', groupId: 'chaeryeong' },
-            { id: 's108', title: 'SUN KISS', groupId: 'tuide' },
-            { id: 's109', title: 'Super Shy', groupId: 'newjeans' },
-            { id: 's110', title: 'SPAGHETTI', groupId: 'lesserafim' },
-            { id: 's111', title: 'Supernova', groupId: 'aespa' },
-            { id: 's112', title: "Surfin' Boy", groupId: 'redvelvet' },
-            { id: 's113', title: 'Talk that Talk', groupId: 'twice' },
-            { id: 's114', title: 'TUNNEL VISION', groupId: 'itzy' },
-            { id: 's115', title: 'Twinkle', groupId: 'tts' },
-            { id: 's116', title: 'Up & Down', groupId: 'exid' },
+            { id: 's001', title: 'Catch Catch', groupId: 'yena' },
+            { id: 's002', title: 'FEARLESS', groupId: 'lesserafim' },
+            { id: 's003', title: 'UNFORGIVEN (feat. Nile Rodgers)', groupId: 'lesserafim' },
+            { id: 's004', title: 'LIKE THAT', groupId: 'babymonster' },
+            { id: 's005', title: 'HANDS UP', groupId: 'meovv' },
+            { id: 's006', title: 'earthquake', groupId: 'jisoo' },
+            { id: 's007', title: 'Strategy (feat. Megan Thee Stallion)', groupId: 'twice' },
+            { id: 's008', title: 'DRIP', groupId: 'babymonster' },
+            { id: 's009', title: 'HOT SAUCE', groupId: 'babymonster' },
+            { id: 's010', title: 'FOCUS', groupId: 'hearts2hearts' },
+            { id: 's011', title: 'Mono (feat. skaiwater)', groupId: 'idle' },
+            { id: 's012', title: 'oops!', groupId: 'illit' },
+            { id: 's013', title: 'Very Very Very', groupId: 'ioi' },
+            { id: 's014', title: 'Midas Touch', groupId: 'kissoflife' },
+            { id: 's015', title: 'BAAM', groupId: 'momoland' },
+            { id: 's016', title: 'BBoom BBoom', groupId: 'momoland' },
+            { id: 's017', title: 'Attention', groupId: 'newjeans' },
+            { id: 's018', title: 'Love Me Like This', groupId: 'nmixx' },
+            { id: 's019', title: 'KNOW ABOUT ME', groupId: 'nmixx' },
+            { id: 's020', title: 'WHISTLE', groupId: 'blackpink' },
+            { id: 's021', title: 'Bad Boy', groupId: 'redvelvet' },
+            { id: 's022', title: 'MAGO', groupId: 'gfriend' },
+            { id: 's023', title: 'ASAP', groupId: 'stayc' },
+            { id: 's024', title: 'LOVE DIVE', groupId: 'ive' },
+            { id: 's025', title: 'I AM', groupId: 'ive' },
+            { id: 's026', title: 'Panorama', groupId: 'izone' },
+            { id: 's027', title: 'RUDE!', groupId: 'hearts2hearts' },
+            { id: 's028', title: 'Whiplash', groupId: 'aespa' },
+            { id: 's029', title: 'How Sweet', groupId: 'newjeans' },
+            { id: 's030', title: 'BATTER UP', groupId: 'babymonster' },
+            { id: 's031', title: 'WANNABE', groupId: 'itzy' },
+            { id: 's032', title: 'ANTIFRAGILE', groupId: 'lesserafim' },
+            { id: 's033', title: "As If It's Your Last", groupId: 'blackpink' },
+            { id: 's034', title: 'MOONLIGHT SUNRISE', groupId: 'twice' },
+            { id: 's035', title: 'SCIENTIST', groupId: 'twice' },
+            { id: 's036', title: 'Red Flavor', groupId: 'redvelvet' },
+            { id: 's037', title: '러시안 룰렛 Russian Roulette', groupId: 'redvelvet' },
+            { id: 's038', title: 'CRAZY', groupId: 'lesserafim' },
+            { id: 's039', title: 'WICKED GAME', groupId: 'uspeer' },
+            { id: 's040', title: 'Bad Girl Good Girl', groupId: 'missa' },
+            { id: 's041', title: 'Ditto', groupId: 'newjeans' },
+            { id: 's042', title: '4 Walls', groupId: 'fx' },
+            { id: 's043', title: 'Alcohol-Free', groupId: 'twice' },
+            { id: 's044', title: 'Cherish (My Love)', groupId: 'illit' },
+            { id: 's045', title: 'Cheshire', groupId: 'itzy' },
+            { id: 's046', title: 'Cosmic', groupId: 'redvelvet' },
+            { id: 's047', title: 'Cupid', groupId: 'fiftyfifty' },
+            { id: 's048', title: 'DDI RO RI', groupId: 'meovv' },
+            { id: 's049', title: 'BANG BANG', groupId: 'ive' },
+            { id: 's050', title: 'Armageddon', groupId: 'aespa' },
+            { id: 's051', title: 'Drama', groupId: 'aespa' },
+            { id: 's052', title: 'ETA', groupId: 'newjeans' },
+            { id: 's053', title: "Eve, Psyche & The Bluebeard's wife", groupId: 'lesserafim' },
+            { id: 's054', title: 'FANCY', groupId: 'twice' },
+            { id: 's055', title: 'Feel Special', groupId: 'twice' },
+            { id: 's056', title: 'FLOWER', groupId: 'jisoo' },
+            { id: 's057', title: 'Gee', groupId: 'snsd' },
+            { id: 's058', title: 'Genie', groupId: 'snsd' },
+            { id: 's059', title: 'Good-bye Baby', groupId: 'missa' },
+            { id: 's060', title: 'Hot Summer', groupId: 'fx' },
+            { id: 's061', title: 'Hush', groupId: 'missa' },
+            { id: 's062', title: 'HYPNOTIZE', groupId: 'xg' },
+            { id: 's063', title: 'OMG', groupId: 'newjeans' },
+            { id: 's064', title: 'Hoot', groupId: 'snsd' },
+            { id: 's065', title: "I Don't Need a Man", groupId: 'missa' },
+            { id: 's066', title: '너 때문에 미쳐', groupId: 'tara' },
+            { id: 's067', title: 'ROLY-POLY', groupId: 'tara' },
+            { id: 's068', title: 'Run Devil Run', groupId: 'snsd' },
+            { id: 's069', title: "I'm gonna TOESA (feat. Kian84)", groupId: 'soyeon' },
+            { id: 's070', title: 'DDU-DU DDU-DU', groupId: 'blackpink' },
+            { id: 's071', title: 'DIFFERENT', groupId: 'lesserafim' },
+            { id: 's072', title: 'Hare Hare', groupId: 'twice' },
+            { id: 's073', title: 'Heart Shaker', groupId: 'twice' },
+            { id: 's074', title: 'Just Right', groupId: 'got7' },
+            { id: 's075', title: "Killin' Me Good", groupId: 'jihyo' },
+            { id: 's076', title: 'Knock Knock', groupId: 'twice' },
+            { id: 's077', title: 'LEMONADE', groupId: 'aespa' },
+            { id: 's078', title: 'Likey', groupId: 'twice' },
+            { id: 's079', title: 'Lion Heart', groupId: 'snsd' },
+            { id: 's080', title: 'LOCO', groupId: 'itzy' },
+            { id: 's081', title: 'Love Options', groupId: 'bestie' },
+            { id: 's082', title: 'Ma Boy', groupId: 'sistar19' },
+            { id: 's083', title: 'Mr.Mr.', groupId: 'snsd' },
+            { id: 's084', title: 'MR.TAXI', groupId: 'snsd' },
+            { id: 's085', title: 'Mr.', groupId: 'kara' },
+            { id: 's086', title: 'Nobody', groupId: 'wondergirls' },
+            { id: 's087', title: 'Not Shy', groupId: 'itzy' },
+            { id: 's088', title: 'Oh!', groupId: 'snsd' },
+            { id: 's089', title: 'Peek-A-Boo', groupId: 'redvelvet' },
+            { id: 's090', title: 'Pink Venom', groupId: 'blackpink' },
+            { id: 's091', title: 'Pretty Girl', groupId: 'kara' },
+            { id: 's092', title: 'Psycho', groupId: 'redvelvet' },
+            { id: 's093', title: 'PSYCHO', groupId: 'babymonster' },
+            { id: 's094', title: 'Tick-Tack', groupId: 'illit' },
+            { id: 's095', title: '행복 (Happiness)', groupId: 'redvelvet' },
+            { id: 's096', title: 'Rough', groupId: 'gfriend' },
+            { id: 's097', title: 'Smart', groupId: 'lesserafim' },
+            { id: 's098', title: 'PLAYING WITH FIRE', groupId: 'blackpink' },
+            { id: 's099', title: 'Alone', groupId: 'sistar' },
+            { id: 's100', title: 'SHAKE IT', groupId: 'sistar' },
+            { id: 's101', title: 'Touch my body', groupId: 'sistar' },
+            { id: 's102', title: 'So Cool', groupId: 'sistar' },
+            { id: 's103', title: 'SHOOT (Firecracker)', groupId: 'chaeyoung' },
+            { id: 's104', title: 'SIGNAL', groupId: 'twice' },
+            { id: 's105', title: 'RUN2U', groupId: 'stayc' },
+            { id: 's106', title: 'The Boys', groupId: 'snsd' },
+            { id: 's107', title: 'SNEAKERS', groupId: 'itzy' },
+            { id: 's108', title: 'Lovesick', groupId: 'chaeryeong' },
+            { id: 's109', title: 'SUN KISS', groupId: 'tuide' },
+            { id: 's110', title: 'Super Shy', groupId: 'newjeans' },
+            { id: 's111', title: 'SPAGHETTI', groupId: 'lesserafim' },
+            { id: 's112', title: 'Supernova', groupId: 'aespa' },
+            { id: 's113', title: "Surfin' Boy", groupId: 'redvelvet' },
+            { id: 's114', title: 'Talk that Talk', groupId: 'twice' },
+            { id: 's115', title: 'TUNNEL VISION', groupId: 'itzy' },
+            { id: 's116', title: 'Twinkle', groupId: 'tts' },
+            { id: 's117', title: 'Up & Down', groupId: 'exid' },
             { id: 's118', title: 'YES or YES', groupId: 'twice' },
             { id: 's119', title: "You're Under Arrest", groupId: 'illit' }
         ];
 
-        const SECTION_TYPES = ['Intro', 'Verse', 'Pre-Chorus', 'Chorus', 'Refrain', 'Post-Chorus', 'Bridge', 'Outro'];
-        const STORAGE_KEY = 'kpop_line_split_saved_lyrics_v1';
-
-        let state = {
-            selectedGroup: KPOP_GROUPS[1], // LE SSERAFIM
+        const state = {
+            selectedGroup: KPOP_GROUPS[0],
             currentSong: null,
             sections: [],
             idolShiftOffset: 0,
-            manualAssignments: {}, // { [groupId]: { [memberName]: 'you' | 'friend' | 'odd' } }
+            manualAssignments: {},
             parityFilter: 'all',
             cardFormat: 'feed',
             savedLyrics: {}
         };
 
-        // =========================================================================
-        // PERSISTÊNCIA LOCALSTORAGE
-        // =========================================================================
         function loadSavedLyricsFromStorage() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
-                state.savedLyrics = raw ? JSON.parse(raw) : {};
+                if (raw) state.savedLyrics = JSON.parse(raw);
             } catch (e) {
                 state.savedLyrics = {};
             }
         }
 
         function saveSongLyricsToStorage(songId, rawText, sections) {
-            state.savedLyrics[songId] = {
-                rawText,
-                sections,
-                updatedAt: Date.now()
-            };
             try {
+                state.savedLyrics[songId] = { rawText, sections, updatedAt: Date.now() };
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state.savedLyrics));
             } catch (e) {
-                showToast('Não foi possível salvar no navegador (limite de espaço).', '!');
+                showToast('Não foi possível salvar no navegador.', '!');
             }
         }
 
-        // =========================================================================
-        // TOAST (sem alert)
-        // =========================================================================
         function showToast(msg, icon = '✓') {
-            const c = document.getElementById('toast-container');
-            const el = document.createElement('div');
-            el.className = 'pointer-events-auto bg-ink-950 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 transition-all duration-300';
-            el.innerHTML = `<span class="opacity-80">${icon}</span><span>${msg}</span>`;
-            c.appendChild(el);
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto px-4 py-2.5 rounded-2xl bg-ink-950 text-white text-xs font-bold shadow-xl flex items-center gap-2 transition-all duration-300';
+            toast.innerHTML = `<span class="text-kpop-pink">${icon}</span><span>${msg}</span>`;
+            container.appendChild(toast);
             setTimeout(() => {
-                el.style.opacity = '0';
-                setTimeout(() => el.remove(), 300);
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
             }, 2800);
+        }
+
+        // =========================================================================
+        // NAVEGAÇÃO POR ESPAÇOS & MÚSICA ALEATÓRIA
+        // =========================================================================
+        function switchWorkspaceTab(tab) {
+            ['songs', 'idols', 'lyrics'].forEach(t => {
+                const panel = document.getElementById(`workspace-${t}`);
+                const btn = document.getElementById(`step-btn-${t}`);
+                if (!panel || !btn) return;
+                const active = t === tab;
+                panel.classList.toggle('hidden', !active);
+                btn.className = active
+                    ? 'px-4 sm:px-6 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-white text-ink-950 shadow-sm transition flex items-center gap-2'
+                    : 'px-4 sm:px-6 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider text-ink-500 hover:text-ink-950 transition flex items-center gap-2';
+            });
+            lucide.createIcons();
+        }
+
+        function pickRandomSong() {
+            const idx = Math.floor(Math.random() * KPOP_SONGS.length);
+            const song = KPOP_SONGS[idx];
+            const g = KPOP_GROUPS.find(gr => gr.id === song.groupId);
+            if (!g) return;
+            state.selectedGroup = g;
+            state.idolShiftOffset = 0;
+            const sel = document.getElementById('group-select');
+            if (sel) sel.value = g.id;
+            loadSong(song.id);
+            switchWorkspaceTab('lyrics');
+            switchLeftTab('catalog');
+            showToast(`Sorteada: ${song.title} — ${g.name}!`, '★');
         }
 
         // =========================================================================
@@ -571,6 +659,7 @@
                 document.getElementById('group-select').value = g.id;
             }
             loadSong(songId);
+            switchWorkspaceTab('lyrics');
             switchLeftTab('paste');
             document.getElementById('custom-song-title-input').value = meta.title;
             const saved = state.savedLyrics[songId];
@@ -591,11 +680,11 @@
             const btnCat = document.getElementById('tab-btn-catalog');
             const btnPaste = document.getElementById('tab-btn-paste');
             if (isCat) {
-                btnCat.className = 'flex-1 py-3 text-xs font-bold uppercase tracking-wider bg-white text-ink-950 border-b-2 border-ink-950 transition';
-                btnPaste.className = 'flex-1 py-3 text-xs font-bold uppercase tracking-wider text-ink-500 hover:text-ink-950 transition';
+                btnCat.className = 'px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-ink-950 shadow-sm transition';
+                btnPaste.className = 'px-4 py-1.5 rounded-lg text-xs font-bold text-ink-500 hover:text-ink-950 transition';
             } else {
-                btnPaste.className = 'flex-1 py-3 text-xs font-bold uppercase tracking-wider bg-white text-ink-950 border-b-2 border-ink-950 transition';
-                btnCat.className = 'flex-1 py-3 text-xs font-bold uppercase tracking-wider text-ink-500 hover:text-ink-950 transition';
+                btnPaste.className = 'px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-ink-950 shadow-sm transition';
+                btnCat.className = 'px-4 py-1.5 rounded-lg text-xs font-bold text-ink-500 hover:text-ink-950 transition';
             }
         }
 
@@ -671,6 +760,7 @@
                     state.selectedGroup = g;
                     document.getElementById('group-select').value = g.id;
                     loadSong(song.id);
+                    switchWorkspaceTab('idols');
                 };
                 selectBtn.innerHTML = `
                     <div class="flex items-center gap-1.5 min-w-0">
@@ -943,6 +1033,7 @@
                 if (title) state.currentSong.title = title;
                 saveSongLyricsToStorage(state.currentSong.id, raw, parsed);
             }
+            switchLeftTab('catalog');
             updateAllViews();
             showToast('Letra estruturada e salva no navegador!');
         }

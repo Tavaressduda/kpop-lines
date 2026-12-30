@@ -141,6 +141,11 @@
                     <i data-lucide="mic-2" class="w-4 h-4"></i>
                     <span>3. Letra & Divisão</span>
                 </button>
+                <button type="button" id="step-btn-chart" onclick="switchWorkspaceTab('chart')"
+                    class="px-4 sm:px-6 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider text-ink-500 hover:text-ink-950 transition flex items-center gap-2">
+                    <i data-lucide="pie-chart" class="w-4 h-4"></i>
+                    <span>4. Gráfico (s)</span>
+                </button>
             </div>
         </nav>
 
@@ -150,7 +155,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                     <div>
                         <h2 class="font-display font-extrabold text-lg text-ink-950">Escolha a música</h2>
-                        <p class="text-xs text-ink-500">119 músicas de K-Pop prontas para dividir</p>
+                        <p class="text-xs text-ink-500">123 músicas de K-Pop prontas para dividir</p>
                     </div>
                     <button type="button" onclick="switchWorkspaceTab('idols')" class="text-xs font-bold text-kpop-pink hover:underline flex items-center gap-1">
                         <span>Ir para Idols</span>
@@ -342,6 +347,40 @@
 
                 <!-- Lista de Seções da Música -->
                 <div id="sections-container" class="space-y-4 max-h-[600px] overflow-y-auto pr-1"></div>
+            </section>
+        </div>
+
+        <!-- ESPAÇO 4: GRÁFICO DE PIZZA E SEGUNDOS -->
+        <div id="workspace-chart" class="hidden space-y-5">
+            <section class="bg-white border border-paper-300 rounded-3xl p-5 sm:p-6 shadow-sm space-y-6">
+                <div class="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-paper-300">
+                    <div>
+                        <h2 class="font-display font-extrabold text-xl text-ink-950">Gráfico de Pizza & Segundos</h2>
+                        <p class="text-xs text-ink-500 mt-0.5">Digite os segundos totais da música e os segundos de cada integrante. Em solistas, aparecem 2 espaços (ex: YENA 1 e YENA 2).</p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-paper-100 border border-paper-300 rounded-2xl px-3.5 py-2">
+                        <label for="total-song-seconds" class="text-[11px] font-bold uppercase tracking-wider text-ink-600 whitespace-nowrap">Total da música (s):</label>
+                        <input id="total-song-seconds" type="number" min="0" step="0.1" placeholder="Ex: 180" oninput="renderPieChart()"
+                            class="w-24 bg-white border border-paper-300 rounded-xl px-2.5 py-1.5 text-sm font-extrabold text-ink-950 text-center focus:outline-none focus:border-kpop-pink">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                    <!-- Canvas do Gráfico de Pizza -->
+                    <div class="flex flex-col items-center justify-center bg-paper-100 border border-paper-300 rounded-3xl p-5">
+                        <canvas id="pie-chart-canvas" width="320" height="320" class="w-64 h-64 sm:w-72 sm:h-72"></canvas>
+                        <div id="pie-summary-text" class="mt-3 text-xs font-bold text-ink-700 text-center"></div>
+                    </div>
+
+                    <!-- Inputs Manuais de Segundos por Integrante -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-ink-500">Segundos por integrante</span>
+                            <button type="button" onclick="clearChartSeconds()" class="text-[11px] font-bold text-kpop-pink hover:underline">Limpar segundos</button>
+                        </div>
+                        <div id="chart-inputs-list" class="space-y-2 max-h-[360px] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
             </section>
         </div>
     </main>
@@ -547,7 +586,11 @@
             { id: 's116', title: 'Twinkle', groupId: 'tts' },
             { id: 's117', title: 'Up & Down', groupId: 'exid' },
             { id: 's118', title: 'YES or YES', groupId: 'twice' },
-            { id: 's119', title: "You're Under Arrest", groupId: 'illit' }
+            { id: 's119', title: "You're Under Arrest", groupId: 'illit' },
+            { id: 's120', title: 'CHOOM', groupId: 'babymonster' },
+            { id: 's121', title: 'TT', groupId: 'twice' },
+            { id: 's122', title: 'Iconic Heart', groupId: 'hearts2hearts' },
+            { id: 's123', title: 'Like OOH-AHH', groupId: 'twice' }
         ];
 
         const state = {
@@ -558,7 +601,8 @@
             manualAssignments: {},
             parityFilter: 'all',
             cardFormat: 'feed',
-            savedLyrics: {}
+            savedLyrics: {},
+            memberSeconds: {}
         };
 
         function loadSavedLyricsFromStorage() {
@@ -596,7 +640,7 @@
         // NAVEGAÇÃO POR ESPAÇOS & MÚSICA ALEATÓRIA
         // =========================================================================
         function switchWorkspaceTab(tab) {
-            ['songs', 'idols', 'lyrics'].forEach(t => {
+            ['songs', 'idols', 'lyrics', 'chart'].forEach(t => {
                 const panel = document.getElementById(`workspace-${t}`);
                 const btn = document.getElementById(`step-btn-${t}`);
                 if (!panel || !btn) return;
@@ -606,6 +650,10 @@
                     ? 'px-4 sm:px-6 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-white text-ink-950 shadow-sm transition flex items-center gap-2'
                     : 'px-4 sm:px-6 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider text-ink-500 hover:text-ink-950 transition flex items-center gap-2';
             });
+            if (tab === 'chart') {
+                renderChartInputs();
+                renderPieChart();
+            }
             lucide.createIcons();
         }
 
@@ -1089,6 +1137,59 @@
             updateAllViews();
         }
 
+        function renderSections() {
+            const container = document.getElementById('sections-container');
+            if (!container) return;
+
+            if (!state.sections || state.sections.length === 0) {
+                container.innerHTML = `<p class="text-xs text-ink-400 text-center py-8">Nenhuma seção disponível. Cole uma letra ou selecione uma música.</p>`;
+                return;
+            }
+
+            let globalIdx = 0;
+            container.innerHTML = state.sections.map((sec, secIdx) => {
+                const optionsHtml = SECTION_TYPES.map(t =>
+                    `<option value="${t}" ${sec.type === t ? 'selected' : ''}>${t}</option>`
+                ).join('');
+
+                const linesHtml = sec.lines.map((line, lineIdx) => {
+                    const singer = getSingerForLine(line.idol, globalIdx++);
+                    const badgeClass = singer.isOdd
+                        ? 'bg-kpop-soft text-kpop-pink border border-kpop-border'
+                        : (singer.isYou
+                            ? 'bg-ink-950 text-white'
+                            : 'bg-paper-200 text-ink-900 border border-paper-300');
+
+                    return `
+                        <div class="flex flex-wrap sm:flex-nowrap items-start sm:items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-paper-300 hover:border-kpop-border transition">
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" onclick="cycleLineIdol(${secIdx}, ${lineIdx})" title="Clique para trocar a idol desta linha"
+                                    class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${badgeClass} transition hover:opacity-90">
+                                    ${line.idol} • ${singer.who}${singer.isOdd ? ' (Ímpar)' : ''}
+                                </button>
+                            </div>
+                            <p class="text-xs text-ink-900 flex-1 leading-relaxed">${line.text}</p>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-paper-100 border border-paper-300 rounded-2xl p-4 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2 pb-2 border-b border-paper-300">
+                            <select onchange="changeSectionType(${secIdx}, this.value)"
+                                class="bg-white border border-paper-300 rounded-xl px-2.5 py-1 text-xs font-extrabold text-ink-950 focus:outline-none focus:border-kpop-pink">
+                                ${optionsHtml}
+                            </select>
+                            <span class="text-[10px] font-bold text-ink-400">${sec.lines.length} linha${sec.lines.length !== 1 ? 's' : ''}</span>
+                        </div>
+                        <div class="space-y-2">
+                            ${linesHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
         function updateAllViews() {
             const youName = document.getElementById('player-you-name').value.trim() || 'Você';
             const friendName = document.getElementById('player-friend-name').value.trim() || 'Amiga';
@@ -1131,53 +1232,168 @@
 
             applyCatalogFilters();
             renderSections();
+            if (!document.getElementById('workspace-chart').classList.contains('hidden')) {
+                renderChartInputs();
+                renderPieChart();
+            }
         }
 
-        function renderSections() {
-            const container = document.getElementById('sections-container');
-            container.innerHTML = '';
-            let globalIdx = 0;
+        // =========================================================================
+        // GRÁFICO DE PIZZA E SEGUNDOS MANUAIS (COM 2 ESPAÇOS PARA SOLISTA)
+        // =========================================================================
+        const PIE_COLORS = ['#ec4899', '#7c3aed', '#09090b', '#06b6d4', '#f59e0b', '#10b981', '#ef4444', '#6366f1', '#14b8a6', '#f97316', '#8b5cf6', '#ec4899'];
 
-            state.sections.forEach((sec, secIdx) => {
-                const card = document.createElement('div');
-                card.className = 'bg-paper-100 border border-paper-300 rounded-2xl p-3.5 space-y-2';
+        function getChartSlots() {
+            const members = state.selectedGroup.members;
+            if (members.length === 1) {
+                const base = members[0];
+                return [
+                    { key: `${base}_1`, label: `${base} 1` },
+                    { key: `${base}_2`, label: `${base} 2` }
+                ];
+            }
+            return members.map(m => ({ key: m, label: m }));
+        }
 
-                const typeOptions = SECTION_TYPES.map(t =>
-                    `<option value="${t}" ${t === sec.type ? 'selected' : ''}>${t}</option>`
-                ).join('');
+        function onMemberSecondsInput(slotKey, value) {
+            const num = parseFloat(value);
+            if (isNaN(num) || num < 0) {
+                delete state.memberSeconds[slotKey];
+            } else {
+                state.memberSeconds[slotKey] = num;
+            }
+            renderPieChart();
+        }
 
-                card.innerHTML = `
-                    <div class="flex items-center justify-between gap-2 pb-2 border-b border-paper-300">
-                        <select onchange="changeSectionType(${secIdx}, this.value)"
-                            class="bg-white border border-paper-300 rounded-lg px-2 py-1 text-xs font-extrabold uppercase tracking-wider text-ink-950">
-                            ${typeOptions}
-                        </select>
-                        <button type="button" onclick="state.sections.splice(${secIdx}, 1); updateAllViews();"
-                            class="text-[11px] font-bold text-ink-500 hover:text-ink-950">Remover</button>
+        function clearChartSeconds() {
+            state.memberSeconds = {};
+            const totalInput = document.getElementById('total-song-seconds');
+            if (totalInput) totalInput.value = '';
+            renderChartInputs();
+            renderPieChart();
+        }
+
+        function renderChartInputs() {
+            const container = document.getElementById('chart-inputs-list');
+            if (!container) return;
+            const slots = getChartSlots();
+
+            container.innerHTML = slots.map((slot, idx) => {
+                const color = PIE_COLORS[idx % PIE_COLORS.length];
+                const val = state.memberSeconds[slot.key] !== undefined ? state.memberSeconds[slot.key] : '';
+                const safeKey = slot.key.replace(/'/g, "\\'");
+                return `
+                    <div class="flex items-center justify-between gap-3 bg-paper-100 border border-paper-300 rounded-2xl px-3.5 py-2.5">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${color}"></span>
+                            <span class="text-xs font-extrabold text-ink-950 truncate">${slot.label}</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <input type="number" min="0" step="0.1" value="${val}" placeholder="0"
+                                oninput="onMemberSecondsInput('${safeKey}', this.value)"
+                                class="w-20 bg-white border border-paper-300 rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-ink-950 text-center focus:outline-none focus:border-kpop-pink">
+                            <span class="text-[11px] font-bold text-ink-500">s</span>
+                            <span id="pct-label-${idx}" class="w-12 text-right text-[11px] font-extrabold text-kpop-pink">0%</span>
+                        </div>
                     </div>
                 `;
+            }).join('');
+        }
 
-                sec.lines.forEach((line, lineIdx) => {
-                    const singer = getSingerForLine(line.idol, globalIdx++);
-                    const row = document.createElement('div');
-                    row.className = 'flex flex-col sm:flex-row sm:items-center gap-2 bg-white border border-paper-300 rounded-xl px-3 py-2';
-                    row.innerHTML = `
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="cycleLineIdol(${secIdx}, ${lineIdx})" title="Clique para trocar idol"
-                                class="px-2 py-0.5 rounded-md text-[11px] font-bold border border-paper-300 bg-paper-100 hover:bg-paper-200 text-ink-950">
-                                ${line.idol}
-                            </button>
-                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${singer.isYou ? 'bg-ink-950 text-white' : 'bg-paper-200 text-ink-900 border border-paper-300'}">
-                                ${singer.who}${singer.isOdd ? ' • Ímpar' : ''}
-                            </span>
-                        </div>
-                        <p class="text-xs text-ink-900 leading-relaxed flex-1">${line.text}</p>
-                    `;
-                    card.appendChild(row);
+        function renderPieChart() {
+            const canvas = document.getElementById('pie-chart-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const slots = getChartSlots();
+
+            const values = slots.map(s => Math.max(0, parseFloat(state.memberSeconds[s.key]) || 0));
+            const sumValues = values.reduce((a, b) => a + b, 0);
+            const totalInputEl = document.getElementById('total-song-seconds');
+            const manualTotal = parseFloat(totalInputEl ? totalInputEl.value : '');
+            const baseTotal = (!isNaN(manualTotal) && manualTotal > 0) ? manualTotal : sumValues;
+
+            // Atualiza rótulos de porcentagem ao lado de cada input
+            slots.forEach((_, idx) => {
+                const el = document.getElementById(`pct-label-${idx}`);
+                if (!el) return;
+                const pct = baseTotal > 0 ? ((values[idx] / baseTotal) * 100).toFixed(1) : '0.0';
+                el.textContent = `${pct}%`;
+            });
+
+            // Desenha o gráfico de pizza
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const r = 128;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (sumValues <= 0) {
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fillStyle = '#e4e4e7';
+                ctx.fill();
+                ctx.fillStyle = '#71717a';
+                ctx.font = '700 14px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('Digite os segundos', cx, cy);
+            } else {
+                let startAngle = -Math.PI / 2;
+                const denom = Math.max(baseTotal, sumValues);
+                values.forEach((v, idx) => {
+                    if (v <= 0) return;
+                    const slice = (v / denom) * Math.PI * 2;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.arc(cx, cy, r, startAngle, startAngle + slice);
+                    ctx.closePath();
+                    ctx.fillStyle = PIE_COLORS[idx % PIE_COLORS.length];
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                    startAngle += slice;
                 });
 
-                container.appendChild(card);
-            });
+                // Se sobrou tempo em relação ao total digitado da música
+                if (manualTotal > sumValues) {
+                    const restSlice = ((manualTotal - sumValues) / denom) * Math.PI * 2;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.arc(cx, cy, r, startAngle, startAngle + restSlice);
+                    ctx.closePath();
+                    ctx.fillStyle = '#e4e4e7';
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                }
+
+                // Furo central estilo donut editorial
+                ctx.beginPath();
+                ctx.arc(cx, cy, 56, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+                ctx.fillStyle = '#09090b';
+                ctx.font = '800 16px Plus Jakarta Sans, Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(`${sumValues.toFixed(1)}s`, cx, cy - 8);
+                ctx.fillStyle = '#71717a';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText(baseTotal > 0 ? `de ${baseTotal.toFixed(1)}s` : 'total', cx, cy + 12);
+            }
+
+            const summary = document.getElementById('pie-summary-text');
+            if (summary) {
+                if (!isNaN(manualTotal) && manualTotal > 0) {
+                    const diff = manualTotal - sumValues;
+                    summary.textContent = diff >= 0
+                        ? `Somado: ${sumValues.toFixed(1)}s • Restante (instrumental/outro): ${diff.toFixed(1)}s`
+                        : `Atenção: a soma (${sumValues.toFixed(1)}s) passou do total da música (${manualTotal.toFixed(1)}s)`;
+                } else {
+                    summary.textContent = `Soma atual: ${sumValues.toFixed(1)}s`;
+                }
+            }
         }
 
         // =========================================================================
